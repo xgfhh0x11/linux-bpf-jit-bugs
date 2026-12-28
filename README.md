@@ -45,9 +45,9 @@ behaviour.
 
 ## Status
 - powerpc64: fix ready (`0001-*.patch`), checkpatch clean, `Signed-off-by` present.
-- powerpc32 (`bpf_jit_comp32.c`): carries the same defect by inspection and
-  additionally assumes a count below 32 in its 64-bit forms; **not tested**.
-  Needs a follow-up patch.
+- powerpc32 (`bpf_jit_comp32.c`): the ALU32 forms carry the same defect by
+  inspection; the ALU64 forms look correct. **Not tested.** Needs a follow-up
+  patch.
 - Not submitted upstream yet. Priority anchor: this repository plus `SHA256SUMS.txt`.
 
 ## Running

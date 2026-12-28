@@ -47,9 +47,8 @@ emitted into a temporary so the source register is preserved.
 Shifts by immediate are unaffected.
 
 Only arch/powerpc/net/bpf_jit_comp64.c is covered here.
-arch/powerpc/net/bpf_jit_comp32.c carries the same defect and
-additionally assumes a count below 32 in its 64-bit forms, so it
-needs a follow-up patch.
+arch/powerpc/net/bpf_jit_comp32.c appears to carry the same defect in
+its 32-bit forms, so it needs a follow-up patch.
 
 This bug was found and fixed with the assistance of AI coding tools.
 It was located by differential testing of the JIT against the eBPF
