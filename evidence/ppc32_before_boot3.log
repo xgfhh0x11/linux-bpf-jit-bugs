@@ -1,0 +1,261 @@
+
+>> =============================================================
+>> OpenBIOS 1.1 [Jun 29 2026 07:59]
+>> Configuration device id QEMU version 1 machine id 1
+>> CPUs: 1
+>> Memory: 512M
+>> UUID: 00000000-0000-0000-0000-000000000000
+>> CPU type PowerPC,G4
+milliseconds isn't unique.
+Welcome to OpenBIOS v1.1 built on Jun 29 2026 07:59
+>> [ppc] Kernel already loaded (0x01000000 + 0x01059698) (initrd 0x0215a000 + 0x00001af0)
+>> [ppc] Kernel command line: console=ttyPZ0 panic=-1
+>> switching to new context:
+OF stdout device is: /pci@f2000000/mac-io@c/escc@13000/ch-a@13020
+Preparing to boot Linux version 7.4.0+ (root@DESKTOP-NFZVUTU) (powerpc64le-linux-gnu-gcc (Ubuntu 11.4.0-1ubuntu1~22.04.4) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38) #1 PREEMPT_DYNAMIC Tue Dec 29 00:01:30 +03 2026
+Detected machine type: 00000400
+command line:  
+memory layout at init:
+  memory_limit : 00000000 (16 MB aligned)
+  alloc_bottom : 0215c000
+  alloc_top    : 20000000
+  alloc_top_hi : 20000000
+  rmo_top      : 20000000
+  ram_top      : 20000000
+copying OF device tree...
+Building dt strings...
+Building dt structure...
+Device tree strings 0x0215d000 -> 0x0215c0a4
+Device tree struct  0x0215e000 -> 0x1fde7ee8
+Quiescing Open Firmware ...
+Booting Linux via __start() @ 0x01000000 ...
+Hello World !
+Total memory = 512MB; using 1024kB for hash table
+Activating Kernel Userspace Access Protection
+Activating Kernel Userspace Execution Prevention
+Linux version 7.4.0+ (root@DESKTOP-NFZVUTU) (powerpc64le-linux-gnu-gcc (Ubuntu 11.4.0-1ubuntu1~22.04.4) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38) #1 PREEMPT_DYNAMIC Tue Dec 29 00:01:30 +03 2026
+Found initrd at 0xc215a000:0xc215baf0
+ioremap() called early from pmac_feature_init+0x4b0/0xbc8. Use early_ioremap() instead
+Found UniNorth memory controller & host bridge @ 0xf8000000 revision: 0x07
+Mapped at 0xff3bf000
+ioremap() called early from probe_one_macio+0x13c/0x2e0. Use early_ioremap() instead
+Found a Keylargo mac-io controller, rev: 0, mapped at 0x(ptrval)
+PowerMac motherboard: PowerMac G4 AGP Graphics
+ioremap() called early from udbg_scc_init+0x1e8/0x4b8. Use early_ioremap() instead
+boot stdout isn't a display !
+ioremap() called early from find_via_cuda+0xa8/0x478. Use early_ioremap() instead
+Hardware name: PowerMac3,1 7400 0xc0209 PowerMac
+printk: legacy bootconsole [udbg0] enabled
+-----------------------------------------------------
+phys_mem_size     = 0x20000000
+dcache_bsize      = 0x20
+icache_bsize      = 0x20
+cpu_features      = 0x000000000401a00a
+  possible        = 0x00000000277de14a
+  always          = 0x0000000000000000
+cpu_user_features = 0x9c000001 0x00000000
+mmu_features      = 0x00000201
+  possible        = 0x0000000000010601
+  always          = 0x0000000000000000
+Hash_size         = 0x100000
+Hash_mask         = 0x3fff
+-----------------------------------------------------
+ioremap() called early from pmac_setup_arch+0xdc/0x2a8. Use early_ioremap() instead
+ioremap() called early from pmac_nvram_init+0x36c/0x620. Use early_ioremap() instead
+nvram: Checking bank 0...
+Invalid signature
+Invalid checksum
+nvram: gen0=0, gen1=0
+nvram: Active bank is: 0
+nvram: OF partition at 0xffffffff
+nvram: XP partition at 0xffffffff
+nvram: NR partition at 0xffffffff
+Zone ranges:
+  DMA      [mem 0x0000000000000000-0x000000001fffffff]
+  Normal   empty
+  HighMem  empty
+Movable zone start for each node
+Early memory node ranges
+  node   0: [mem 0x0000000000000000-0x000000001fffffff]
+Initmem setup node 0 [mem 0x0000000000000000-0x000000001fffffff]
+Kernel command line: console=ttyPZ0 panic=-1
+printk: log buffer data + meta data: 16384 + 51200 = 67584 bytes
+Dentry cache hash table entries: 65536 (order: 6, 262144 bytes, linear)
+Inode-cache hash table entries: 32768 (order: 5, 131072 bytes, linear)
+Built 1 zonelists, mobility grouping on.  Total pages: 131072
+mem auto-init: stack:off, heap alloc:off, heap free:off
+SLUB: HWalign=32, Order=0-3, MinObjects=0, CPUs=1, Nodes=1
+Dynamic Preempt: lazy
+rcu: Preemptible hierarchical RCU implementation.
+rcu: 	RCU event tracing is enabled.
+rcu: 	RCU priority boosting: priority 1 delay 500 ms.
+	Trampoline variant of Tasks RCU enabled.
+	Tracing variant of Tasks RCU enabled.
+rcu: RCU calculated value of scheduler-enlistment delay is 25 jiffies.
+RCU Tasks: Setting shift to 0 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=1.
+NR_IRQS: 512, nr_irqs: 512, preallocated irqs: 16
+mpic: Setting up MPIC " MPIC 1   " version 1.2 at 80040000, max 1 CPUs
+mpic: ISU size: 64, shift: 6, mask: 3f
+mpic: Initializing for 64 sources
+rcu: srcu_init: Setting srcu_struct sizes based on contention.
+GMT Delta read from XPRAM: 0 minutes, DST: on
+clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+clocksource: timebase: mask: 0xffffffffffffffff max_cycles: 0x171024e7e0, max_idle_ns: 440795205315 ns
+clocksource: timebase mult[a000000] shift[24] registered
+Console: colour dummy device 80x25
+printk: legacy console [ttyPZ0] enabled
+printk: legacy console [ttyPZ0] enabled
+printk: legacy bootconsole [udbg0] disabled
+printk: legacy bootconsole [udbg0] disabled
+pid_max: default: 32768 minimum: 301
+Mount-cache hash table entries: 1024 (order: 0, 4096 bytes, linear)
+Mountpoint-cache hash table entries: 1024 (order: 0, 4096 bytes, linear)
+VFS: Finished mounting rootfs on nullfs
+rcu: Hierarchical SRCU implementation.
+rcu: 	Max phase no-delay instances is 1000.
+Memory: 500520K/524288K available (11772K kernel code, 1092K rwdata, 2464K rodata, 1220K init, 193K bss, 22356K reserved, 0K cma-reserved, 0K highmem)
+Found UniNorth PCI host bridge at 0x00000000f2000000. Firmware bus number: 0->0
+PCI host bridge /pci@f2000000 (primary) ranges:
+  IO 0x00000000f2000000..0x00000000f27fffff -> 0x0000000000000000
+ MEM 0x0000000080000000..0x000000008fffffff -> 0x0000000080000000 
+posixtimers hash table entries: 512 (order: 0, 2048 bytes, linear)
+futex hash table entries: 256 (3072 bytes on 1 NUMA nodes, total 3 KiB, linear).
+NET: Registered PF_NETLINK/PF_ROUTE protocol family
+             
+PCI: Probing PCI hardware
+/pci@f2000000: Fixed dependency cycle(s) with /pci@f2000000/mac-io@c/interrupt-controller@40000
+PCI host bridge to bus 0000:00
+pci_bus 0000:00: root bus resource [io  0x0000-0x7fffff]
+pci_bus 0000:00: root bus resource [mem 0x80000000-0x8fffffff]
+pci_bus 0000:00: root bus resource [bus 00-ff]
+pci_bus 0000:00: busn_res: [bus 00-ff] end is updated to ff
+pci 0000:00:0b.0: [106b:001f] type 00 class 0x060000 conventional PCI endpoint
+pci 0000:00:0c.0: [106b:0022] type 00 class 0xff0000 conventional PCI endpoint
+pci 0000:00:0c.0: BAR 0 [mem 0x80000000-0x8007ffff]
+pci 0000:00:0d.0: [106b:003f] type 00 class 0x0c0310 conventional PCI endpoint
+pci 0000:00:0d.0: BAR 0 [mem 0x80080000-0x800800ff]
+pci 0000:00:0e.0: [106b:0021] type 00 class 0x020000 conventional PCI endpoint
+pci 0000:00:0e.0: BAR 0 [mem 0x80200000-0x803fffff]
+pci_bus 0000:00: busn_res: [bus 00-ff] end is updated to 00
+pci_bus 0000:00: resource 4 [io  0x0000-0x7fffff]
+pci_bus 0000:00: resource 5 [mem 0x80000000-0x8fffffff]
+SCSI subsystem initialized
+usbcore: registered new interface driver usbfs
+usbcore: registered new interface driver hub
+usbcore: registered new device driver usb
+pps_core: LinuxPPS API ver. 1 registered
+pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+PTP clock support registered
+vgaarb: loaded
+clocksource: Switched to clocksource timebase
+NET: Registered PF_INET protocol family
+IP idents hash table entries: 8192 (order: 4, 65536 bytes, linear)
+tcp_listen_portaddr_hash hash table entries: 1024 (order: 0, 4096 bytes, linear)
+TCP established hash table entries: 4096 (order: 2, 16384 bytes, linear)
+TCP bind hash table entries: 4096 (order: 3, 32768 bytes, linear)
+TCP: Hash tables configured (established 4096 bind 4096)
+UDP hash table entries: 256 (order: 1, 8192 bytes, linear)
+NET: Registered PF_UNIX/PF_LOCAL protocol family
+RPC: Registered named UNIX socket transport module.
+RPC: Registered udp transport module.
+RPC: Registered tcp transport module.
+RPC: Registered tcp-with-tls transport module.
+RPC: Registered tcp NFSv4.1 backchannel transport module.
+PCI: CLS 0 bytes, default 32
+Initialise system trusted keyrings
+workingset: timestamp_bits=30 (anon: 25) max_order=17 bucket_order=0 (anon: 0)
+Key type nfs_keyring registered
+NFS: Registering the id_resolver key type
+Key type id_resolver registered
+Key type id_legacy registered
+nfs4filelayout_init: NFSv4 File Layout Driver Registering...
+nfs4flexfilelayout_init: NFSv4 Flexfile Layout Driver Registering...
+Key type asymmetric registered
+Asymmetric key parser 'x509' registered
+Block layer SCSI generic (bsg) driver version 0.4 loaded (major 251)
+io scheduler mq-deadline registered
+io scheduler kyber registered
+Trying to unpack rootfs image as initramfs...
+Freeing initrd memory: 4K
+Non-volatile memory driver v1.3
+brd: module loaded
+loop: module loaded
+MacIO PCI driver attached to Keylargo chipset
+0.00013020:ch-a: ttyPZ0 MMIO:0x80013020 (irq = 37, base_baud = 230400) is a Z85c30 ESCC - Serial port
+0.00013000:ch-b: ttyPZ1 MMIO:0x80013000 (irq = 36, base_baud = 230400) is a Z85c30 ESCC - Serial port
+Macintosh Cuda and Egret driver.
+mesh: configured for synchronous 5 MB/s
+st: Version 20160209, fixed bufsize 32768, s/g segs 256
+Detected ADB keyboard, type ANSI.
+input: ADB keyboard as /devices/virtual/input/input0
+input: ADB mouse as /devices/virtual/input/input1
+pata-macio 0.00020000:ata-3: Activating pata-macio chipset KeyLargo ATA-3, Apple bus ID 0
+scsi host0: pata_macio
+ata1: PATA max MWDMA2 irq 16 lpm-pol 0
+pata-macio 0.00021000:ata-3: Activating pata-macio chipset KeyLargo ATA-3, Apple bus ID 1
+scsi host1: pata_macio
+ata2: PATA max MWDMA2 irq 18 lpm-pol 0
+sungem.c:v1.0 David S. Miller <davem@redhat.com>
+gem 0000:00:0e.0 eth0: Sun GEM (PCI) 10/100/1000BaseT Ethernet 52:54:00:12:34:56
+PPP generic driver version 2.4.2
+PPP Deflate Compression module registered
+ohci-pci 0000:00:0d.0: OHCI PCI host controller
+ohci-pci 0000:00:0d.0: new USB bus registered, assigned bus number 1
+ohci-pci 0000:00:0d.0: irq 28, io mem 0x80080000
+hub 1-0:1.0: USB hub found
+hub 1-0:1.0: 3 ports detected
+usbcore: registered new interface driver appletouch
+rtc-generic rtc-generic: registered as rtc0
+rtc-generic rtc-generic: setting system clock to 2026-12-28T21:01:55 UTC (1798491715)
+APM Battery Driver
+usbcore: registered new interface driver usbhid
+usbhid: USB HID core driver
+Initializing XFRM netlink socket
+NET: Registered PF_PACKET protocol family
+PFKEY is deprecated and scheduled to be removed in 2027, please contact the netdev mailing list
+NET: Registered PF_KEY protocol family
+Key type dns_resolver registered
+Loading compiled-in X.509 certificates
+ata2: found unknown device (class 0)
+ata2.00: ATAPI: QEMU DVD-ROM, 2.5+, max UDMA/100
+scsi 1:0:0:0: CD-ROM            QEMU     QEMU DVD-ROM     2.5+ PQ: 0 ANSI: 5
+sr 1:0:0:0: [sr0] scsi3-mmc drive: 4x/4x cd/rw xa/form2 tray
+cdrom: Uniform CD-ROM driver Revision: 3.20
+sr 1:0:0:0: Attached scsi generic sg0 type 5
+Freeing unused kernel image (initmem) memory: 1220K
+This architecture does not have kernel memory protection.
+Run /init as init process
+DIFF ALU32 LSH val=0000000000000001 count=32 JIT=0000000000000000 INTERP=0000000000000001
+DIFF ALU32 LSH val=0000000000000001 count=33 JIT=0000000000000000 INTERP=0000000000000002
+DIFF ALU32 LSH val=0000000000000001 count=40 JIT=0000000000000000 INTERP=0000000000000100
+DIFF ALU32 LSH val=0000000000000001 count=63 JIT=0000000000000000 INTERP=0000000080000000
+DIFF ALU32 LSH val=0000000000000001 count=96 JIT=0000000000000000 INTERP=0000000000000001
+DIFF ALU32 LSH val=0000000000000001 count=100 JIT=0000000000000000 INTERP=0000000000000010
+DIFF ALU32 LSH val=0000000000000001 count=127 JIT=0000000000000000 INTERP=0000000080000000
+DIFF ALU32 LSH val=89abcdef81234567 count=32 JIT=0000000000000000 INTERP=0000000081234567
+DIFF ALU32 LSH val=89abcdef81234567 count=33 JIT=0000000000000000 INTERP=0000000002468ace
+DIFF ALU32 LSH val=89abcdef81234567 count=40 JIT=0000000000000000 INTERP=0000000023456700
+DIFF ALU32 LSH val=89abcdef81234567 count=63 JIT=0000000000000000 INTERP=0000000080000000
+DIFF ALU32 LSH val=89abcdef81234567 count=96 JIT=0000000000000000 INTERP=0000000081234567
+DIFF ALU32 LSH val=89abcdef81234567 count=100 JIT=0000000000000000 INTERP=0000000012345670
+DIFF ALU32 LSH val=89abcdef81234567 count=127 JIT=0000000000000000 INTERP=0000000080000000
+DIFF ALU32 RSH val=0000000000000001 count=32 JIT=0000000000000000 INTERP=0000000000000001
+DIFF ALU32 RSH val=0000000000000001 count=96 JIT=0000000000000000 INTERP=0000000000000001
+DIFF ALU32 RSH val=89abcdef81234567 count=32 JIT=0000000000000000 INTERP=0000000081234567
+DIFF ALU32 RSH val=89abcdef81234567 count=33 JIT=0000000000000000 INTERP=000000004091a2b3
+DIFF ALU32 RSH val=89abcdef81234567 count=40 JIT=0000000000000000 INTERP=0000000000812345
+DIFF ALU32 RSH val=89abcdef81234567 count=63 JIT=0000000000000000 INTERP=0000000000000001
+DIFF ALU32 RSH val=89abcdef81234567 count=96 JIT=0000000000000000 INTERP=0000000081234567
+DIFF ALU32 RSH val=89abcdef81234567 count=100 JIT=0000000000000000 INTERP=0000000008123456
+DIFF ALU32 RSH val=89abcdef81234567 count=127 JIT=0000000000000000 INTERP=0000000000000001
+DIFF ALU32 ARSH val=0000000000000001 count=32 JIT=0000000000000000 INTERP=0000000000000001
+DIFF ALU32 ARSH val=0000000000000001 count=96 JIT=0000000000000000 INTERP=0000000000000001
+DIFF ALU32 ARSH val=89abcdef81234567 count=32 JIT=00000000ffffffff INTERP=0000000081234567
+DIFF ALU32 ARSH val=89abcdef81234567 count=33 JIT=00000000ffffffff INTERP=00000000c091a2b3
+DIFF ALU32 ARSH val=89abcdef81234567 count=40 JIT=00000000ffffffff INTERP=00000000ff812345
+DIFF ALU32 ARSH val=89abcdef81234567 count=96 JIT=00000000ffffffff INTERP=0000000081234567
+DIFF ALU32 ARSH val=89abcdef81234567 count=100 JIT=00000000ffffffff INTERP=00000000f8123456
+jited_len jit=1:140 jit=0:0
+SUMMARY ALU32 diff=30/78 ALU64 diff=0/78 interp_vs_rfc=0 errors=0
+RESULT=BUG
+reboot: Power down

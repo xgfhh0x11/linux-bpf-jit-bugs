@@ -33,6 +33,21 @@ Expected on unpatched powerpc64: `after_jit1 slot0=1094795585 slot1=0`,
 `repro/ppc_shift_test.c` is an ISA-level micro-proof of the slw/srw count
 behaviour.
 
+`repro/shift_matrix.c` (added after `v1`) runs LSH/RSH/ARSH by register, ALU32 and
+ALU64, with 13 counts from 0 to 127 on two values, and compares the JIT, the
+interpreter and a reference model of RFC 9669. It builds against the kernel's
+nolibc, with `KSRC` a kernel tree after `make ARCH=powerpc headers`:
+
+```
+powerpc64le-linux-gnu-gcc -O2 -fno-stack-protector -static -nostdlib -nostdinc \
+  -isystem $(powerpc64le-linux-gnu-gcc -print-file-name=include) \
+  -I$KSRC/usr/include -include $KSRC/tools/include/nolibc/nolibc.h \
+  repro/shift_matrix.c -o init
+```
+
+For powerpc32 add `-m32 -mbig-endian -mcpu=powerpc -mno-altivec -mno-vsx`. Run it
+as `/init` of an initramfs.
+
 ## Evidence
 - `evidence/wrong_slot_before_fix.log` — powerpc64, unpatched: jit1 -> slot0, jit0 -> slot1
 - `evidence/wrong_slot_x86_reference.log` — x86-64: slot1 in both cases (conforming)
@@ -45,11 +60,22 @@ behaviour.
 - `evidence/after_fix_3boots.log` — 3/3 boots, patched, clean
 - `evidence/x86_reference.log` — x86-64 reference, conforming
 
+`shift_matrix.c`, JIT results that differ from the interpreter (three boots each,
+identical; the interpreter matched RFC 9669 in every case):
+
+| Kernel | ALU32 | ALU64 | Logs |
+|---|---|---|---|
+| powerpc64, unpatched | 30/78 | 21/78 | `evidence/ppc64_matrix_before_boot*.log` |
+| powerpc64, patched | 0/78 | 0/78 | `evidence/ppc64_matrix_after_boot*.log` |
+| powerpc32, unpatched | 30/78 | 0/78 | `evidence/ppc32_before_boot*.log` |
+
+powerpc64 ran on QEMU pseries/POWER9, powerpc32 on QEMU mac99/G4
+(`pmac32_defconfig` plus BPF JIT, base `204d9a62039b`).
+
 ## Status
 - powerpc64: fix ready (`0001-*.patch`), checkpatch clean, `Signed-off-by` present.
-- powerpc32 (`bpf_jit_comp32.c`): the ALU32 forms carry the same defect by
-  inspection; the ALU64 forms look correct. **Not tested.** Needs a follow-up
-  patch.
+- powerpc32 (`bpf_jit_comp32.c`): the ALU32 forms carry the same defect, confirmed
+  under QEMU; the ALU64 forms are correct. Needs a follow-up patch, not written yet.
 - Submitted upstream on 2026-12-28 as `[PATCH bpf]`, under review:
   https://lore.kernel.org/bpf/20261228182723.664809-1-utkuerol71@gmail.com/
 - Archived on Zenodo (tag `v1`): https://doi.org/10.5281/zenodo.25726394
