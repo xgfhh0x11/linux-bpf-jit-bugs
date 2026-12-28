@@ -52,6 +52,7 @@ behaviour.
   patch.
 - Submitted upstream on 2026-12-28 as `[PATCH bpf]`, under review:
   https://lore.kernel.org/bpf/20261228182723.664809-1-utkuerol71@gmail.com/
+- Archived on Zenodo (tag `v1`): https://doi.org/10.5281/zenodo.25726394
 
 ## Running
 `VMLINUX=<path> ./run_qemu.sh` — point `VMLINUX` at a patched or unpatched kernel
