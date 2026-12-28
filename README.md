@@ -50,7 +50,8 @@ behaviour.
 - powerpc32 (`bpf_jit_comp32.c`): the ALU32 forms carry the same defect by
   inspection; the ALU64 forms look correct. **Not tested.** Needs a follow-up
   patch.
-- Not submitted upstream yet. Priority anchor: this repository plus `SHA256SUMS.txt`.
+- Submitted upstream on 2026-12-28 as `[PATCH bpf]`, under review:
+  https://lore.kernel.org/bpf/20261228182723.664809-1-utkuerol71@gmail.com/
 
 ## Running
 `VMLINUX=<path> ./run_qemu.sh` — point `VMLINUX` at a patched or unpatched kernel
