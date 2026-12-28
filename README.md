@@ -74,8 +74,10 @@ powerpc64 ran on QEMU pseries/POWER9, powerpc32 on QEMU mac99/G4
 
 ## Status
 - powerpc64: fix ready (`0001-*.patch`), checkpatch clean, `Signed-off-by` present.
-- powerpc32 (`bpf_jit_comp32.c`): the ALU32 forms carry the same defect, confirmed
-  under QEMU; the ALU64 forms are correct. Needs a follow-up patch, not written yet.
+- powerpc32 (`bpf_jit_comp32.c`): the ALU32 shift forms carry the same defect. Fix
+  submitted on 2026-12-29, under review:
+  https://lore.kernel.org/bpf/20261228221547.711994-3-utkuerol71@gmail.com/
+  The ALU64 forms are correct (0/78 under QEMU, see the table above).
 - Submitted upstream on 2026-12-28 as `[PATCH bpf]`, under review:
   https://lore.kernel.org/bpf/20261228182723.664809-1-utkuerol71@gmail.com/
 - Archived on Zenodo (tag `v1`): https://doi.org/10.5281/zenodo.25726394
