@@ -32,7 +32,7 @@ int main(void){
     int64_t i64s=sd>>(s&63);
     if(os!=i64s){printf("ARSH64 s=%u DIVERGE hw=%lld interp=%lld\n",s,(long long)os,(long long)i64s);div++;}
   }
-  printf("toplam divergence: %d\n",div);
+  printf("total divergences: %d\n",div);
   // spotlight
   asm("slw %0,%1,%2":"=r"(o32):"r"((uint32_t)1),"r"((uint32_t)32));
   printf("slw(1,32)=%u  BPF-interp(1<<(32&31))=%u\n",o32,1u<<(32&31));

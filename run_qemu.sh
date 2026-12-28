@@ -1,9 +1,9 @@
 #!/bin/sh
-# Yamalı ppc64 kernel'i qemu'da boot eder, reproducer'ı PID1 olarak koşar,
-# JIT vs INTERP sonucunu basar. CLEAN = bug yok (yama etkin).
+# Boot the ppc64 kernel in qemu, run the reproducer as PID 1, and print the
+# JIT vs INTERP result. CLEAN = no bug (fix in effect).
 #
-# Gereksinim: VMLINUX = BPF_JIT=y, BPF_JIT_ALWAYS_ON=n ile derlenmiş,
-#             YAMALI ppc64le vmlinux. Varsayılan: ppc64-src ağacı.
+# Requires: VMLINUX = a ppc64le vmlinux built with BPF_JIT=y and
+#           BPF_JIT_ALWAYS_ON=n. Default: the ppc64-src tree.
 set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"
 VMLINUX=${VMLINUX:-/root/work/ppc64-src/vmlinux}
