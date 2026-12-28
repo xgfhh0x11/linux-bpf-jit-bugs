@@ -1,0 +1,4 @@
+before slot0=57005 slot1=0
+after_jit1 slot0=57005 slot1=1094795585
+after_jit0 slot0=57005 slot1=1094795585
+RESULT=done

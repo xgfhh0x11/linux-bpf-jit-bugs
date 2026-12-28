@@ -26,16 +26,20 @@ shift-count fields are wider than the operand.
 The impact is a silent semantic divergence, not a memory-safety
 violation: the verifier widens the result of a shift by register to
 the full range, so the JIT value stays inside the tracked range and
-bounds checks still hold. Program logic that relies on the shift
-result (hashing, bucketing, sizing) silently computes a different
-value, e.g.
+bounds checks still hold. Logic that relies on the shift result
+(hashing, bucketing, indexing) silently computes a different value,
+e.g.
 
   r1 = 32
   r7 = 1
-  w7 <<= w1    /* BPF_ALU | BPF_LSH | BPF_X, 32-bit */
+  w7 <<= w1
+  r7 &= 1
+  r7 *= 8
+  ... r6 = map_lookup(...); r6 += r7; *(u64 *)r6 = 1;
 
-yields 1 under the interpreter and the x86-64 JIT but 0 under the
-powerpc64 JIT.
+stores into the second half of the map value under the interpreter
+and the x86-64 JIT, but into the first half under the powerpc64 JIT.
+The verifier accepts the program in all three cases.
 
 Mask the count with the operand width before the shift: rlwinm for
 the 32-bit forms (& 31) and rldicl for the 64-bit forms (& 63),
