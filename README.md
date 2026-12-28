@@ -40,6 +40,8 @@ behaviour.
 - `evidence/divergence_before_fix.log` — smallest form, 4 instructions: JIT=0, INTERP=1
   (produced by reverting the patch in the working tree and building a `-dirty` kernel)
 - `evidence/divergence_after_fix.log` — same program, patched: JIT=1, INTERP=1
+- `evidence/divergence_before_fix_3boots.log` — 3/3 boots, unpatched: JIT=0, INTERP=1
+  (same 4-instruction program; source is `repro/ppc_bpf_shift.c.orig` in commit `6738408`)
 - `evidence/after_fix_3boots.log` — 3/3 boots, patched, clean
 - `evidence/x86_reference.log` — x86-64 reference, conforming
 

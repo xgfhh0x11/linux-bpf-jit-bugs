@@ -1,0 +1,21 @@
+===== boot 1 =====
+[    0.000000][    T0] Linux version 7.4.0-g8c8509af2f78-dirty (root@DESKTOP-NFZVUTU) (powerpc64le-linux-gnu-gcc (Ubuntu 11.4.0-1ubuntu1~22.04.4) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38) #8 SMP PREEMPT_DYNAMIC Mon Dec 28 21:23:18 +03 2026
+jit_enable set=1 readback=1
+jit_enable set=0 readback=0
+PPC64 BPF shift repro: JIT=0 INTERP=1
+>>> DIVERGENCE CONFIRMED (JIT 0 != INTERP 1)
+RESULT=BUG
+===== boot 2 =====
+[    0.000000][    T0] Linux version 7.4.0-g8c8509af2f78-dirty (root@DESKTOP-NFZVUTU) (powerpc64le-linux-gnu-gcc (Ubuntu 11.4.0-1ubuntu1~22.04.4) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38) #8 SMP PREEMPT_DYNAMIC Mon Dec 28 21:23:18 +03 2026
+jit_enable set=1 readback=1
+jit_enable set=0 readback=0
+PPC64 BPF shift repro: JIT=0 INTERP=1
+>>> DIVERGENCE CONFIRMED (JIT 0 != INTERP 1)
+RESULT=BUG
+===== boot 3 =====
+[    0.000000][    T0] Linux version 7.4.0-g8c8509af2f78-dirty (root@DESKTOP-NFZVUTU) (powerpc64le-linux-gnu-gcc (Ubuntu 11.4.0-1ubuntu1~22.04.4) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38) #8 SMP PREEMPT_DYNAMIC Mon Dec 28 21:23:18 +03 2026
+jit_enable set=1 readback=1
+jit_enable set=0 readback=0
+PPC64 BPF shift repro: JIT=0 INTERP=1
+>>> DIVERGENCE CONFIRMED (JIT 0 != INTERP 1)
+RESULT=BUG
