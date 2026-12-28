@@ -1,0 +1,66 @@
+#include <stdio.h>
+#include <string.h>
+#include <stdint.h>
+#include <unistd.h>
+#include <fcntl.h>
+#include <errno.h>
+#include <sys/syscall.h>
+#include <sys/mount.h>
+#ifndef __NR_bpf
+#define __NR_bpf 361   /* powerpc */
+#endif
+struct bpf_insn { uint8_t code; uint8_t dst_src; int16_t off; int32_t imm; };
+static long bpf(int cmd, void *attr, unsigned size){ return syscall(__NR_bpf, cmd, attr, size); }
+#define DS(d,s) ((uint8_t)(((s)<<4)|((d)&0xf)))
+/* r1=32 ; r0=1 ; (u32) r0 <<= r1 ; exit */
+static struct bpf_insn prog[] = {
+  {0xb4,DS(1,0),0,32},   /* MOV32 r1,32 */
+  {0xb4,DS(0,0),0,1},    /* MOV32 r0,1  */
+  {0x6c,DS(0,1),0,0},    /* ALU32 LSH r0,r1 (BPF_X) */
+  {0x95,0,0,0},          /* exit */
+};
+static int set_jit(int v){
+  int fd=open("/proc/sys/net/core/bpf_jit_enable",O_WRONLY);
+  if(fd<0){fprintf(stderr,"open jit_enable errno=%d\n",errno);return -1;}
+  char b[2]={(char)('0'+v),'\n'}; int r=write(fd,b,2); close(fd);
+  if(r<0){fprintf(stderr,"write jit errno=%d\n",errno);return -1;}
+  /* readback */
+  fd=open("/proc/sys/net/core/bpf_jit_enable",O_RDONLY); char rb[8]={0};
+  if(fd>=0){read(fd,rb,7);close(fd);} 
+  printf("jit_enable set=%d readback=%s",v,rb);
+  return 0;
+}
+static int load_prog(void){
+  char logbuf[4096]; union { uint8_t raw[128]; } a; memset(&a,0,sizeof(a));
+  uint8_t *p=a.raw;
+  *(uint32_t*)(p+0)=1;                 /* prog_type SOCKET_FILTER */
+  *(uint32_t*)(p+4)=sizeof(prog)/8;    /* insn_cnt */
+  *(uint64_t*)(p+8)=(uint64_t)(uintptr_t)prog;
+  *(uint64_t*)(p+16)=(uint64_t)(uintptr_t)"GPL";
+  *(uint32_t*)(p+24)=1; *(uint32_t*)(p+28)=sizeof(logbuf);
+  *(uint64_t*)(p+32)=(uint64_t)(uintptr_t)logbuf;
+  long fd=bpf(5,&a,48);
+  if(fd<0) fprintf(stderr,"load errno=%d log=%s\n",errno,logbuf);
+  return (int)fd;
+}
+static int run_prog(int fd,uint32_t *retval){
+  static uint8_t din[64]; uint8_t dout[64]; uint8_t a[64]; memset(a,0,sizeof(a));
+  *(uint32_t*)(a+0)=fd; *(uint32_t*)(a+8)=sizeof(din); *(uint32_t*)(a+12)=sizeof(dout);
+  *(uint64_t*)(a+16)=(uint64_t)(uintptr_t)din; *(uint64_t*)(a+24)=(uint64_t)(uintptr_t)dout;
+  *(uint32_t*)(a+32)=1;  /* repeat */
+  long r=bpf(10,a,40+8);
+  if(r<0){fprintf(stderr,"test_run errno=%d\n",errno);return -1;}
+  *retval=*(uint32_t*)(a+4);  /* retval field */
+  return 0;
+}
+int main(void){
+  if(mount("proc","/proc","proc",0,0)<0) fprintf(stderr,"mount proc errno=%d\n",errno);
+  uint32_t jit_ret=0, interp_ret=0; int ok=1;
+  set_jit(1); int f1=load_prog(); if(f1<0)return 2; if(run_prog(f1,&jit_ret))return 3;
+  set_jit(0); int f2=load_prog(); if(f2<0)return 4; if(run_prog(f2,&interp_ret))return 5;
+  printf("PPC64 BPF shift repro: JIT=%u INTERP=%u\n", jit_ret, interp_ret);
+  if(jit_ret!=interp_ret){ printf(">>> DIVERGENCE CONFIRMED (JIT %u != INTERP %u)\n",jit_ret,interp_ret); ok=0; }
+  else printf("no divergence\n");
+  printf("RESULT=%s\n", ok?"CLEAN":"BUG");
+  return 0;
+}

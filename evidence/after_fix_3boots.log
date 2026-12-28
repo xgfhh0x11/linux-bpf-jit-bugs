@@ -1,0 +1,23 @@
+/root/work/ppc-shift-bug/repro/ppc_bpf_shift.c: In function ‘set_jit’:
+/root/work/ppc-shift-bug/repro/ppc_bpf_shift.c:29:13: warning: ignoring return value of ‘read’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+   29 |   if(fd>=0){read(fd,rb,7);close(fd);}
+      |             ^~~~~~~~~~~~~
+built: /root/work/ppc-shift-bug/repro/ppc_bpf_shift
+===== boot 1 =====
+jit_enable set=1 readback=1
+jit_enable set=0 readback=0
+PPC64 BPF shift repro: JIT=1 INTERP=1
+no divergence
+RESULT=CLEAN
+===== boot 2 =====
+jit_enable set=1 readback=1
+jit_enable set=0 readback=0
+PPC64 BPF shift repro: JIT=1 INTERP=1
+no divergence
+RESULT=CLEAN
+===== boot 3 =====
+jit_enable set=1 readback=1
+jit_enable set=0 readback=0
+PPC64 BPF shift repro: JIT=1 INTERP=1
+no divergence
+RESULT=CLEAN

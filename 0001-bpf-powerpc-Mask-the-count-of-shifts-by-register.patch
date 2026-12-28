@@ -1,0 +1,135 @@
+From 8c8509af2f786c7189b805e47dbabaa562c430c3 Mon Sep 17 00:00:00 2001
+From: Utku Erol <utkuerol71@gmail.com>
+Date: Mon, 28 Dec 2026 19:28:10 +0300
+Subject: [PATCH] bpf, powerpc: Mask the count of shifts by register
+
+RFC 9669 defines shifts by register as dst <<= (src & mask), dst >>=
+(src & mask) and the arithmetic variant, with a mask of 0x3F for
+64-bit and 0x1F for 32-bit operations (Section 4.1). The interpreter
+implements that. The x86-64 JIT gets it from the hardware, which
+masks the count, and so does arm64 for word shifts, so both conform
+without extra work.
+
+The shifts by register of the powerpc64 JIT do not conform. The
+32-bit forms emit slw, srw and sraw, whose count is taken from the
+low six bits of the second operand, so a count of 32..63 clears the
+destination (or fills it with the sign for sraw) instead of
+shifting by the count masked with 31. The 64-bit forms emit sld,
+srd and srad, whose count is taken from the low seven bits, so a
+count of 64..127 does the same instead of masking with 63.
+
+This mirrors commit 4d8c247f1a21 ("bpf, s390: Mask the count of
+32-bit shifts by register"), except that there only the 32-bit
+forms differed; here both widths do, because the Power ISA
+shift-count fields are wider than the operand.
+
+The impact is a silent semantic divergence, not a memory-safety
+violation: the verifier widens the result of a shift by register to
+the full range, so the JIT value stays inside the tracked range and
+bounds checks still hold. Program logic that relies on the shift
+result (hashing, bucketing, sizing) silently computes a different
+value, e.g.
+
+  r1 = 32
+  r7 = 1
+  w7 <<= w1    /* BPF_ALU | BPF_LSH | BPF_X, 32-bit */
+
+yields 1 under the interpreter and the x86-64 JIT but 0 under the
+powerpc64 JIT.
+
+Mask the count with the operand width before the shift: rlwinm for
+the 32-bit forms (& 31) and rldicl for the 64-bit forms (& 63),
+emitted into a temporary so the source register is preserved.
+Shifts by immediate are unaffected.
+
+Only arch/powerpc/net/bpf_jit_comp64.c is covered here.
+arch/powerpc/net/bpf_jit_comp32.c carries the same defect and
+additionally assumes a count below 32 in its 64-bit forms, so it
+needs a follow-up patch.
+
+This bug was found and fixed with the assistance of AI coding tools.
+It was located by differential testing of the JIT against the eBPF
+interpreter after observing that the sibling s390x fix had no
+powerpc counterpart. Verified before and after on a pseries POWER9
+guest under qemu-system-ppc64 with CONFIG_BPF_JIT_ALWAYS_ON
+disabled: the reproducer returns JIT=0/INTERP=1 before and
+JIT=1/INTERP=1 after, over three boots each; x86-64 was checked as a
+conforming reference (JIT=1/INTERP=1).
+
+Fixes: 156d0e290e96 ("powerpc/ebpf/jit: Implement JIT compiler for extended BPF")
+Cc: stable@vger.kernel.org
+Signed-off-by: Utku Erol <utkuerol71@gmail.com>
+
+---
+ arch/powerpc/net/bpf_jit_comp64.c | 28 ++++++++++++++++++++++------
+ 1 file changed, 22 insertions(+), 6 deletions(-)
+
+diff --git a/arch/powerpc/net/bpf_jit_comp64.c b/arch/powerpc/net/bpf_jit_comp64.c
+index 63606a123275..d56dfc7d5dfb 100644
+--- a/arch/powerpc/net/bpf_jit_comp64.c
++++ b/arch/powerpc/net/bpf_jit_comp64.c
+@@ -1094,15 +1094,27 @@ int bpf_jit_build_body(struct bpf_prog *fp, u32 *image, u32 *fimage, struct code
+ 					EMIT(PPC_RAW_XORIS(dst_reg, dst_reg, IMM_H(imm)));
+ 			}
+ 			goto bpf_alu32_trunc;
++		/*
++		 * The eBPF ISA defines shifts by register as dst <<= (src & 31)
++		 * for 32-bit and dst <<= (src & 63) for 64-bit (RFC 9669,
++		 * Section 4.1), which the interpreter implements. The Power ISA
++		 * word shifts (slw/srw/sraw) take a 6-bit count and doubleword
++		 * shifts (sld/srd/srad) a 7-bit count, so a count beyond the
++		 * operand width zeroes the result (or fills it with the sign for
++		 * sraw/srad) instead of shifting by the count masked with the
++		 * width. Mask the count into a temporary first.
++		 */
+ 		case BPF_ALU | BPF_LSH | BPF_X: /* (u32) dst <<= (u32) src */
+ 			/* slw clears top 32 bits */
+-			EMIT(PPC_RAW_SLW(dst_reg, dst_reg, src_reg));
++			EMIT(PPC_RAW_RLWINM(tmp1_reg, src_reg, 0, 27, 31));
++			EMIT(PPC_RAW_SLW(dst_reg, dst_reg, tmp1_reg));
+ 			/* skip zero extension move, but set address map. */
+ 			if (insn_is_zext(&insn[i + 1]))
+ 				addrs[++i] = ctx->idx * 4;
+ 			break;
+ 		case BPF_ALU64 | BPF_LSH | BPF_X: /* dst <<= src; */
+-			EMIT(PPC_RAW_SLD(dst_reg, dst_reg, src_reg));
++			EMIT(PPC_RAW_RLDICL(tmp1_reg, src_reg, 0, 58));
++			EMIT(PPC_RAW_SLD(dst_reg, dst_reg, tmp1_reg));
+ 			break;
+ 		case BPF_ALU | BPF_LSH | BPF_K: /* (u32) dst <<== (u32) imm */
+ 			/* with imm 0, we still need to clear top 32 bits */
+@@ -1115,12 +1127,14 @@ int bpf_jit_build_body(struct bpf_prog *fp, u32 *image, u32 *fimage, struct code
+ 				EMIT(PPC_RAW_SLDI(dst_reg, dst_reg, imm));
+ 			break;
+ 		case BPF_ALU | BPF_RSH | BPF_X: /* (u32) dst >>= (u32) src */
+-			EMIT(PPC_RAW_SRW(dst_reg, dst_reg, src_reg));
++			EMIT(PPC_RAW_RLWINM(tmp1_reg, src_reg, 0, 27, 31));
++			EMIT(PPC_RAW_SRW(dst_reg, dst_reg, tmp1_reg));
+ 			if (insn_is_zext(&insn[i + 1]))
+ 				addrs[++i] = ctx->idx * 4;
+ 			break;
+ 		case BPF_ALU64 | BPF_RSH | BPF_X: /* dst >>= src */
+-			EMIT(PPC_RAW_SRD(dst_reg, dst_reg, src_reg));
++			EMIT(PPC_RAW_RLDICL(tmp1_reg, src_reg, 0, 58));
++			EMIT(PPC_RAW_SRD(dst_reg, dst_reg, tmp1_reg));
+ 			break;
+ 		case BPF_ALU | BPF_RSH | BPF_K: /* (u32) dst >>= (u32) imm */
+ 			EMIT(PPC_RAW_SRWI(dst_reg, dst_reg, imm));
+@@ -1132,10 +1146,12 @@ int bpf_jit_build_body(struct bpf_prog *fp, u32 *image, u32 *fimage, struct code
+ 				EMIT(PPC_RAW_SRDI(dst_reg, dst_reg, imm));
+ 			break;
+ 		case BPF_ALU | BPF_ARSH | BPF_X: /* (s32) dst >>= src */
+-			EMIT(PPC_RAW_SRAW(dst_reg, dst_reg, src_reg));
++			EMIT(PPC_RAW_RLWINM(tmp1_reg, src_reg, 0, 27, 31));
++			EMIT(PPC_RAW_SRAW(dst_reg, dst_reg, tmp1_reg));
+ 			goto bpf_alu32_trunc;
+ 		case BPF_ALU64 | BPF_ARSH | BPF_X: /* (s64) dst >>= src */
+-			EMIT(PPC_RAW_SRAD(dst_reg, dst_reg, src_reg));
++			EMIT(PPC_RAW_RLDICL(tmp1_reg, src_reg, 0, 58));
++			EMIT(PPC_RAW_SRAD(dst_reg, dst_reg, tmp1_reg));
+ 			break;
+ 		case BPF_ALU | BPF_ARSH | BPF_K: /* (s32) dst >>= imm */
+ 			EMIT(PPC_RAW_SRAWI(dst_reg, dst_reg, imm));
+-- 
+2.34.1
+
