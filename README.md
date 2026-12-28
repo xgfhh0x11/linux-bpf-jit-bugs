@@ -2,42 +2,58 @@
 
 ## Summary
 `arch/powerpc/net/bpf_jit_comp64.c` does not mask the shift count for
-`BPF_ALU/ALU64 | LSH/RSH/ARSH | BPF_X`. RFC 9669 §4.1 requires the count to be
-masked with `& 31` for 32-bit and `& 63` for 64-bit, which the interpreter does.
-The ppc64 JIT emits the raw `slw/srw/sraw/sld/srd/srad`, and when the count
-exceeds the operand width the result is flushed to 0 (sign-filled for the
-arithmetic right shifts).
+`BPF_ALU/ALU64 | LSH/RSH/ARSH | BPF_X`. RFC 9669 §4.1 defines the count as
+masked with `& 31` for ALU32 and `& 63` for ALU64; the interpreter implements
+that, while the powerpc64 JIT emits raw `slw/srw/sraw/sld/srd/srad`. A count at
+or beyond the operand width clears the result (or fills it with the sign for
+`sraw/srad`).
 
 ## Impact
-Silent semantic divergence. Memory safety is not directly broken: the verifier
-widens a register-shift result to its full range, so bounds checks still hold.
-Program logic that depends on the shift result (hashing, bucket selection, size
-computation) computes the wrong value.
+Silent semantic divergence. The verifier widens the result of a shift by
+register to the full range, so memory safety is not broken directly and bounds
+checks still hold. Logic that relies on the shift result (hashing, bucketing,
+indexing, masking) computes the wrong value, and it is silent: the verifier
+accepts the program either way.
+
+Concretely, the reproducer reduces the value to 0 or 1 with `& 1`, multiplies
+by 8 and writes into a map value. The interpreter and the x86-64 JIT write into
+the second half (slot1); the powerpc64 JIT writes into the first half (slot0).
+The program writes to the wrong target and nothing reports it.
 
 ## Reproducer
-4 instructions: `r1 = 32; r7 = 1; w7 <<= w1; exit`
-- interpreter / x86-64: 1
-- ppc64 JIT: 0
+`repro/ppc_bpf_shift.c` loads a program through the kernel syscall, runs it
+once with `jit=1` and once with `jit=0`, and prints both words of the map value.
 
-The reproducer writes the result into a map value and reads it back (oracle):
-`repro/ppc_bpf_shift.c`.
+18 instructions: `r1 = 32; r7 = 1; w7 <<= w1; r7 &= 1; r7 *= 8;
+r6 = map_lookup(...); r6 += r7; *(u64 *)r6 = 0x41414141`
+
+Expected on unpatched powerpc64: `after_jit1 slot0=1094795585 slot1=0`,
+`after_jit0 slot0=57005 slot1=1094795585`. On x86-64 both are slot1.
+
+`repro/ppc_shift_test.c` is an ISA-level micro-proof of the slw/srw count
+behaviour.
 
 ## Evidence
-- `evidence/divergence_before_fix.log` — unpatched: JIT=0, INTERP=1
-- `evidence/divergence_after_fix.log` — patched: JIT=1, INTERP=1
-- `evidence/after_fix_3boots.log` — 3/3 boots, patched
-- `evidence/x86_reference.log` — x86-64 reference, conforms
-
-> Note: the `before` log was produced from the **same commit built `-dirty`**
-> with the fix reverted in the working tree; its version string looks identical
-> to `after`, the distinguishing marker is `#4 ...-dirty` (before) vs `#5` (after).
+- `evidence/wrong_slot_before_fix.log` — powerpc64, unpatched: jit1 -> slot0, jit0 -> slot1
+- `evidence/wrong_slot_x86_reference.log` — x86-64: slot1 in both cases (conforming)
+- `evidence/wrong_slot_after_fix.log` — powerpc64, patched: slot1, same as x86
+- `evidence/divergence_before_fix.log` — smallest form, 4 instructions: JIT=0, INTERP=1
+  (produced by reverting the patch in the working tree and building a `-dirty` kernel)
+- `evidence/divergence_after_fix.log` — same program, patched: JIT=1, INTERP=1
+- `evidence/after_fix_3boots.log` — 3/3 boots, patched, clean
+- `evidence/x86_reference.log` — x86-64 reference, conforming
 
 ## Status
-- ppc64: patch ready (`0001-*.patch`), checkpatch clean.
-- ppc32 (`bpf_jit_comp32.c`): NOT VERIFIED — likely the same class of bug, not
-  inspected; not included in this package.
-- Not submitted upstream yet. Source of truth: this folder + SHA256SUMS.txt.
+- powerpc64: fix ready (`0001-*.patch`), checkpatch clean, `Signed-off-by` present.
+- powerpc32 (`bpf_jit_comp32.c`): carries the same defect by inspection and
+  additionally assumes a count below 32 in its 64-bit forms; **not tested**.
+  Needs a follow-up patch.
+- Not submitted upstream yet. Priority anchor: this repository plus `SHA256SUMS.txt`.
 
 ## Running
-`VMLINUX=<path> ./run_qemu.sh` — change `VMLINUX` to compare a patched vs an
-unpatched kernel.
+`VMLINUX=<path> ./run_qemu.sh` — point `VMLINUX` at a patched or unpatched kernel
+to compare.
+
+## References
+- RFC 9669 §4.1 (shift semantics)
+- `4d8c247f1a21` "bpf, s390: Mask the count of 32-bit shifts by register"
