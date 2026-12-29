@@ -40,7 +40,9 @@ the reproducer, the fix as posted, and before/after evidence.
 
 ## Provenance
 
-- powerpc64 (#1) is archived on Zenodo, tag `v1`: https://doi.org/10.5281/zenodo.25726394
+- Archived on Zenodo; the concept DOI resolves to the latest version:
+  https://doi.org/10.5281/zenodo.25726393 (version 1, tag `v1`, archived only
+  powerpc64 (#1); the current version adds the powerpc32 and arm32 bugs).
 - Hashes for each directory are in its `SHA256SUMS.txt`.
 
 ## License
