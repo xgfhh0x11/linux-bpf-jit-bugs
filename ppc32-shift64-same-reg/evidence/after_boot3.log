@@ -1,0 +1,43 @@
+>> =============================================================
+>> OpenBIOS 1.1 [Jun 29 2026 07:59]
+>> Configuration device id QEMU version 1 machine id 1
+>> CPUs: 1
+>> Memory: 512M
+>> UUID: 00000000-0000-0000-0000-000000000000
+>> CPU type PowerPC,G4
+milliseconds isn't unique.
+Welcome to OpenBIOS v1.1 built on Jun 29 2026 07:59
+>> [ppc] Kernel already loaded (0x01000000 + 0x01059698) (initrd 0x0215a000 + 0x00001185)
+>> [ppc] Kernel command line: console=ttyPZ0 panic=1 rdinit=/init quiet 
+>> switching to new context:
+OF stdout device is: /pci@f2000000/mac-io@c/escc@13000/ch-a@13020
+Preparing to boot Linux version 7.4.0+ (root@build) (powerpc-linux-gnu-gcc (Ubuntu 11.4.0-1ubuntu1~22.04.4) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38) #2 PREEMPT_DYNAMIC Tue Dec 29 23:20:48 +03 2026
+Detected machine type: 00000400
+command line:  
+memory layout at init:
+  memory_limit : 00000000 (16 MB aligned)
+  alloc_bottom : 0215c000
+  alloc_top    : 20000000
+  alloc_top_hi : 20000000
+  rmo_top      : 20000000
+  ram_top      : 20000000
+copying OF device tree...
+Building dt strings...
+Building dt structure...
+Device tree strings 0x0215d000 -> 0x0215c0a4
+Device tree struct  0x0215e000 -> 0x1fde7ee8
+Quiescing Open Firmware ...
+Booting Linux via __start() @ 0x01000000 ...
+Hello World !
+             
+V3-START jfd=00000003 mfd=00000004 map=a78ce000
+X code=0000006c off=00000000 loaded=00000019 rej=00000000 runs=00005654 mm=00000000
+X code=0000007c off=00000000 loaded=00000019 rej=00000000 runs=00005654 mm=00000000
+X code=000000cc off=00000000 loaded=00000019 rej=00000000 runs=00005654 mm=00000000
+X code=0000006f off=00000000 loaded=00000019 rej=00000000 runs=00005654 mm=00000000
+X code=0000007f off=00000000 loaded=00000019 rej=00000000 runs=00005654 mm=00000000
+X code=000000cf off=00000000 loaded=00000019 rej=00000000 runs=00005654 mm=00000000
+V3-TOTAL loaded=00000096 rejected=00000000 loadasym_or_jitstate=00000000 runs=000205f8 runerr=00000000 MISMATCH=00000000
+V3-DONE
+reboot: Power down
+rc=0

@@ -1,0 +1,91 @@
+From c55ffa551feaaafe713f27fd6e76eefd5a4c9229 Mon Sep 17 00:00:00 2001
+From: Utku Erol <utkuerol71@gmail.com>
+Date: Tue, 29 Dec 2026 18:42:26 +0300
+Subject: [PATCH bpf] bpf, arm32: Do not increment tailcall count when prog is NULL
+
+The JIT stores the incremented tail_call_cnt before it checks the prog
+array slot for NULL, so a tail call to an empty slot uses up one of the
+MAX_TAIL_CALL_CNT tail calls although nothing was called. The interpreter
+stopped doing that in commit 3733f4be2870 ("bpf: Do not increment
+tailcall count when prog is NULL").
+
+As a result, a program that does 33 tail calls to an empty slot and then
+one to a populated slot reaches the target in the interpreter, but falls
+through on the JIT. The limit is reached too early, never too late.
+
+Move the increment and the store after the NULL check. The counter now
+stays live in TMP_REG_1 across the prog lookup, so do the lookup in
+TMP_REG_2. That holds at most copies of the array pointer and the index,
+which are not used after the prog pointer is loaded. The number of
+emitted instructions does not change.
+
+Found using my test setup and fixed with AI assistance (Claude).
+Tested by comparing the JIT with the interpreter under qemu-system-arm
+(cortex-a15) with BPF_JIT=y and BPF_JIT_ALWAYS_ON=n, over three boots each.
+With 33, 34 and 40 tail calls to an empty slot before the valid one, the
+JIT differed from the interpreter before and matches it after. The limit of
+33 successful tail calls is unchanged. The path for CPUs older than ARMv5TE
+was not tested.
+
+Fixes: 39c13c204bb1 ("arm: eBPF JIT compiler")
+Cc: stable@vger.kernel.org
+Signed-off-by: Utku Erol <utkuerol71@gmail.com>
+---
+ arch/arm/net/bpf_jit_32.c | 21 +++++++++++----------
+ 1 file changed, 11 insertions(+), 10 deletions(-)
+
+diff --git a/arch/arm/net/bpf_jit_32.c b/arch/arm/net/bpf_jit_32.c
+index c0d81ff2224f..fe256f3578f5 100644
+--- a/arch/arm/net/bpf_jit_32.c
++++ b/arch/arm/net/bpf_jit_32.c
+@@ -1414,7 +1414,6 @@ static int emit_bpf_tail_call(struct jit_ctx *ctx)
+ 	/*
+ 	 * if (tail_call_cnt >= MAX_TAIL_CALL_CNT)
+ 	 *	goto out;
+-	 * tail_call_cnt++;
+ 	 */
+ 	lo = (u32)MAX_TAIL_CALL_CNT;
+ 	hi = (u32)((u64)MAX_TAIL_CALL_CNT >> 32);
+@@ -1422,9 +1421,6 @@ static int emit_bpf_tail_call(struct jit_ctx *ctx)
+ 	emit(ARM_CMP_I(tc[0], hi), ctx);
+ 	_emit(ARM_COND_EQ, ARM_CMP_I(tc[1], lo), ctx);
+ 	_emit(ARM_COND_CS, ARM_B(jmp_offset), ctx);
+-	emit(ARM_ADDS_I(tc[1], tc[1], 1), ctx);
+-	emit(ARM_ADC_I(tc[0], tc[0], 0), ctx);
+-	arm_bpf_put_reg64(tcc, tmp, ctx);
+ 
+ 	/* prog = array->ptrs[index]
+ 	 * if (prog == NULL)
+@@ -1432,18 +1428,23 @@ static int emit_bpf_tail_call(struct jit_ctx *ctx)
+ 	 */
+ 	BUILD_BUG_ON(imm8m(offsetof(struct bpf_array, ptrs)) < 0);
+ 	off = imm8m(offsetof(struct bpf_array, ptrs));
+-	emit(ARM_ADD_I(tmp[1], r_array, off), ctx);
+-	emit(ARM_LDR_R_SI(tmp[1], tmp[1], r_index, SRTYPE_ASL, 2), ctx);
+-	emit(ARM_CMP_I(tmp[1], 0), ctx);
++	emit(ARM_ADD_I(tmp2[0], r_array, off), ctx);
++	emit(ARM_LDR_R_SI(tmp2[1], tmp2[0], r_index, SRTYPE_ASL, 2), ctx);
++	emit(ARM_CMP_I(tmp2[1], 0), ctx);
+ 	_emit(ARM_COND_EQ, ARM_B(jmp_offset), ctx);
+ 
++	/* tail_call_cnt++, only once the tail call is known to succeed */
++	emit(ARM_ADDS_I(tc[1], tc[1], 1), ctx);
++	emit(ARM_ADC_I(tc[0], tc[0], 0), ctx);
++	arm_bpf_put_reg64(tcc, tc, ctx);
++
+ 	/* goto *(prog->bpf_func + prologue_size); */
+ 	BUILD_BUG_ON(offsetof(struct bpf_prog, bpf_func) >
+ 		     ARM_INST_LDST__IMM12);
+ 	off = offsetof(struct bpf_prog, bpf_func);
+-	emit(ARM_LDR_I(tmp[1], tmp[1], off), ctx);
+-	emit(ARM_ADD_I(tmp[1], tmp[1], ctx->prologue_bytes), ctx);
+-	emit_bx_r(tmp[1], ctx);
++	emit(ARM_LDR_I(tmp2[1], tmp2[1], off), ctx);
++	emit(ARM_ADD_I(tmp2[1], tmp2[1], ctx->prologue_bytes), ctx);
++	emit_bx_r(tmp2[1], ctx);
+ 
+ 	/* out: */
+ 	if (out_offset == -1)
+-- 
+2.34.1
+

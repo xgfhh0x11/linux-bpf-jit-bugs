@@ -1,0 +1,250 @@
+[    0.000000] Booting Linux on physical CPU 0x0
+[    0.000000] Linux version 7.4.0-ga65fab542ffd-dirty (root@build) (Ubuntu clang version 20.1.8 (++20250708082409+6fb913d3e2ec-1~exp1~20250708202428.132), Ubuntu LLD 20.1.8) #7 SMP Tue Dec 29 15:45:54 +03 2026
+[    0.000000] CPU: ARMv7 Processor [412fc0f1] revision 1 (ARMv7), cr=10c5387d
+[    0.000000] CPU: div instructions available: patching division code
+[    0.000000] CPU: PIPT / VIPT nonaliasing data cache, PIPT instruction cache
+[    0.000000] OF: fdt: Machine model: linux,dummy-virt
+[    0.000000] Memory policy: Data cache writealloc
+[    0.000000] efi: UEFI not found.
+[    0.000000] cma: Reserved 64 MiB at 0x5c000000
+[    0.000000] psci: probing for conduit method from DT.
+[    0.000000] psci: PSCIv0.2 detected in firmware.
+[    0.000000] psci: Using standard PSCI v0.2 function IDs
+[    0.000000] psci: Trusted OS migration not required
+[    0.000000] Zone ranges:
+[    0.000000]   DMA      [mem 0x0000000040000000-0x000000005fffffff]
+[    0.000000]   Normal   empty
+[    0.000000]   HighMem  empty
+[    0.000000] Movable zone start for each node
+[    0.000000] Early memory node ranges
+[    0.000000]   node   0: [mem 0x0000000040000000-0x000000005fffffff]
+[    0.000000] Initmem setup node 0 [mem 0x0000000040000000-0x000000005fffffff]
+[    0.000000] percpu: Embedded 20 pages/cpu s49228 r8192 d24500 u81920
+[    0.000000] Kernel command line: console=ttyAMA0 panic=1 rdinit=/init
+[    0.000000] printk: log buffer data + meta data: 131072 + 409600 = 540672 bytes
+[    0.000000] Dentry cache hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    0.000000] Inode-cache hash table entries: 32768 (order: 5, 131072 bytes, linear)
+[    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 131072
+[    0.000000] mem auto-init: stack:all(zero), heap alloc:off, heap free:off
+[    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=1, Nodes=1
+[    0.000000] rcu: Hierarchical RCU implementation.
+[    0.000000] rcu: 	RCU event tracing is enabled.
+[    0.000000] rcu: 	RCU restricting CPUs from NR_CPUS=16 to nr_cpu_ids=1.
+[    0.000000] rcu: RCU calculated value of scheduler-enlistment delay is 10 jiffies.
+[    0.000000] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=1
+[    0.000000] NR_IRQS: 16, nr_irqs: 16, preallocated irqs: 16
+[    0.000000] GICv2m: range[mem 0x08020000-0x08020fff], SPI[80:143]
+[    0.000000] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.000000] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604462750000 ns
+[    0.000000] arch_timer: cp15 timer running at 62.50MHz (virt).
+[    0.000000] clocksource: arch_sys_counter: mask: 0x1ffffffffffffff max_cycles: 0x1cd42e208c, max_idle_ns: 881590405314 ns
+[    0.000051] sched_clock: 57 bits at 63MHz, resolution 16ns, wraps every 4398046511096ns
+[    0.000116] Switching to timer-based delay loop, resolution 16ns
+[    0.002730] Console: colour dummy device 80x25
+[    0.003646] Calibrating delay loop (skipped), value calculated using timer frequency.. 125.00 BogoMIPS (lpj=625000)
+[    0.003699] CPU: Testing write buffer coherency: ok
+[    0.004303] CPU0: Spectre v2: firmware did not set auxiliary control register IBE bit, system vulnerable
+[    0.004358] CPU0: Spectre BHB: enabling loop workaround for all CPUs
+[    0.004387] pid_max: default: 32768 minimum: 301
+[    0.005852] Mount-cache hash table entries: 1024 (order: 0, 4096 bytes, linear)
+[    0.005869] Mountpoint-cache hash table entries: 1024 (order: 0, 4096 bytes, linear)
+[    0.008934] VFS: Finished mounting rootfs on nullfs
+[    0.018987] /cpus/cpu@0 missing clock-frequency property
+[    0.019395] CPU0: thread -1, cpu 0, socket 0, mpidr 80000000
+[    0.024279] Setting up static identity map for 0x40300000 - 0x403000ac
+[    0.025551] rcu: Hierarchical SRCU implementation.
+[    0.025573] rcu: 	Max phase no-delay instances is 1000.
+[    0.027820] EFI services will not be available.
+[    0.028020] smp: Bringing up secondary CPUs ...
+[    0.028604] smp: Brought up 1 node, 1 CPU
+[    0.028638] SMP: Total of 1 processors activated (125.00 BogoMIPS).
+[    0.028665] CPU: All CPU(s) started in SVC mode.
+[    0.031450] Memory: 416352K/524288K available (20480K kernel code, 2763K rwdata, 7788K rodata, 2048K init, 418K bss, 40716K reserved, 65536K cma-reserved, 0K highmem)
+[    0.035459] devtmpfs: initialized
+[    0.039868] VFP support v0.3: implementor 41 architecture 4 part 30 variant f rev 0
+[    0.051621] posixtimers hash table entries: 512 (order: 0, 4096 bytes, linear)
+[    0.051831] futex hash table entries: 256 (16384 bytes on 1 NUMA nodes, total 16 KiB, linear).
+[    0.064584] DMI: not present or invalid.
+[    0.068354] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    0.073766] DMA: preallocated 256 KiB pool for atomic coherent allocations
+[    0.076432] thermal_sys: Registered thermal governor 'step_wise'
+[    0.076584] cpuidle: using governor teo
+[    0.077154] hw-breakpoint: CPU 0 debug is powered down!
+[    0.079624] Serial: AMBA PL011 UART driver
+[    0.101336] 9000000.pl011: ttyAMA0 MMIO:0x09000000 (irq = 28, base_baud = 0) is a PL011 rev1
+[    0.102173] printk: console [ttyAMA0] enabled
+[    0.132614] iommu: Default domain type: Translated
+[    0.132715] iommu: DMA domain TLB invalidation policy: strict mode
+[    0.138118] SCSI subsystem initialized
+[    0.139427] usbcore: registered new interface driver usbfs
+[    0.139505] usbcore: registered new interface driver hub
+[    0.139580] usbcore: registered new device driver usb
+[    0.140535] pps_core: LinuxPPS API ver. 1 registered
+[    0.140542] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    0.140569] PTP clock support registered
+[    0.140731] EDAC MC: Ver: 3.0.0
+[    0.149021] scmi_core: SCMI protocol bus registered
+[    0.170319] vgaarb: loaded
+[    0.172784] clocksource: Switched to clocksource arch_sys_counter
+[    0.197292] NET: Registered PF_INET protocol family
+[    0.198124] IP idents hash table entries: 8192 (order: 4, 65536 bytes, linear)
+[    0.200613] tcp_listen_portaddr_hash hash table entries: 512 (order: 0, 4096 bytes, linear)
+[    0.200713] TCP established hash table entries: 4096 (order: 2, 16384 bytes, linear)
+[    0.200789] TCP bind hash table entries: 4096 (order: 4, 65536 bytes, linear)
+[    0.200895] TCP: Hash tables configured (established 4096 bind 4096)
+[    0.201353] UDP hash table entries: 256 (order: 2, 14336 bytes, linear)
+[    0.201884] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    0.203356] RPC: Registered named UNIX socket transport module.
+[    0.203380] RPC: Registered udp transport module.
+[    0.203385] RPC: Registered tcp transport module.
+[    0.203388] RPC: Registered tcp-with-tls transport module.
+[    0.203392] RPC: Registered tcp NFSv4.1 backchannel transport module.
+[    0.203427] PCI: CLS 0 bytes, default 64
+[    0.203659] NET: Registered PF_INET6 protocol family
+[    0.208702] Segment Routing with IPv6
+[    0.208787] In-situ OAM (IOAM) with IPv6
+[    0.211599] Trying to unpack rootfs image as initramfs...
+[    0.224818] Initialise system trusted keyrings
+[    0.228691] Freeing initrd memory: 12K
+[    0.229363] workingset: timestamp_bits=30 (anon: 25) max_order=17 bucket_order=0 (anon: 0)
+[    0.230296] squashfs: version 4.0 (2009/01/31) Phillip Lougher
+[    0.230948] Key type nfs_keyring registered
+[    0.231617] NFS: Registering the id_resolver key type
+[    0.231675] Key type id_resolver registered
+[    0.231682] Key type id_legacy registered
+[    0.231814] nfs4filelayout_init: NFSv4 File Layout Driver Registering...
+[    0.231857] nfs4flexfilelayout_init: NFSv4 Flexfile Layout Driver Registering...
+[    0.233584] Key type asymmetric registered
+[    0.233611] Asymmetric key parser 'x509' registered
+[    0.233721] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 244)
+[    0.233763] io scheduler mq-deadline registered
+[    0.233788] io scheduler kyber registered
+[    0.233855] io scheduler bfq registered
+[    0.257082] pl061_gpio 9030000.pl061: PL061 GPIO chip registered
+[    0.258753] ledtrig-cpu: registered to indicate activity on CPUs
+[    0.260684] pci-host-generic 4010000000.pcie: host bridge /pcie@10000000 ranges:
+[    0.261651] pci-host-generic 4010000000.pcie:       IO 0x003eff0000..0x003effffff -> 0x0000000000
+[    0.261906] pci-host-generic 4010000000.pcie:      MEM 0x0010000000..0x003efeffff -> 0x0010000000
+[    0.261930] pci-host-generic 4010000000.pcie:      MEM 0x8000000000..0xffffffffff -> 0x8000000000
+[    0.262267] pci-host-generic 4010000000.pcie: missing or malformed "reg" property
+[    0.262310] pci-host-generic 4010000000.pcie: probe with driver pci-host-generic failed with error -75
+[    0.350703] Serial: 8250/16550 driver, 5 ports, IRQ sharing enabled
+[    0.368142] msm_serial: driver initialized
+[    0.368505] SuperH (H)SCI(F) driver initialized
+[    0.368723] STMicroelectronics ASC driver initialized
+[    0.368864] STM32 USART driver initialized
+[    0.404136] brd: module loaded
+[    0.408736] loop: module loaded
+[    0.424685] physmap-flash 0.flash: physmap platform flash device: [mem 0x00000000-0x03ffffff]
+[    0.425579] 0.flash: Found 2 x16 devices at 0x0 in 32-bit bank. Manufacturer ID 0x000000 Chip ID 0x000000
+[    0.425756] Intel/Sharp Extended Query Table at 0x0031
+[    0.426110] Using buffer write method
+[    0.427025] physmap-flash 0.flash: physmap platform flash device: [mem 0x04000000-0x07ffffff]
+[    0.427413] 0.flash: Found 2 x16 devices at 0x0 in 32-bit bank. Manufacturer ID 0x000000 Chip ID 0x000000
+[    0.427433] Intel/Sharp Extended Query Table at 0x0031
+[    0.427669] Using buffer write method
+[    0.427723] Concatenating MTD devices:
+[    0.427735] (0): "0.flash"
+[    0.427744] (1): "0.flash"
+[    0.427748] into device "0.flash"
+[    0.452000] CAN device driver interface
+[    0.452609] bgmac_bcma: Broadcom 47xx GBit MAC driver loaded
+[    0.453598] e1000e: Intel(R) PRO/1000 Network Driver
+[    0.453607] e1000e: Copyright(c) 1999 - 2015 Intel Corporation.
+[    0.453653] igb: Intel(R) Gigabit Ethernet Network Driver
+[    0.453658] igb: Copyright (c) 2007-2014 Intel Corporation.
+[    0.456392] pegasus: Pegasus/Pegasus II USB Ethernet driver
+[    0.456439] usbcore: registered new interface driver pegasus
+[    0.456488] usbcore: registered new interface driver asix
+[    0.456526] usbcore: registered new interface driver cdc_ether
+[    0.456579] usbcore: registered new interface driver smsc75xx
+[    0.456624] usbcore: registered new interface driver smsc95xx
+[    0.456663] usbcore: registered new interface driver net1080
+[    0.456697] usbcore: registered new interface driver cdc_subset
+[    0.456729] usbcore: registered new interface driver zaurus
+[    0.456766] usbcore: registered new interface driver cdc_ncm
+[    0.459588] usbcore: registered new interface driver usb-storage
+[    0.477537] rtc-pl031 9010000.pl031: registered as rtc0
+[    0.477950] rtc-pl031 9010000.pl031: setting system clock to 2026-12-29T15:11:00 UTC (1798557060)
+[    0.479506] i2c_dev: i2c /dev entries driver
+[    0.516498] usbcore: registered new interface driver usbhid
+[    0.516520] usbhid: USB HID core driver
+[    0.521225] NET: Registered PF_PACKET protocol family
+[    0.521247] can: controller area network core
+[    0.521410] NET: Registered PF_CAN protocol family
+[    0.521434] can: raw protocol
+[    0.521513] can: broadcast manager protocol
+[    0.521569] can: netlink gateway - max_hops=1
+[    0.522234] Key type dns_resolver registered
+[    0.522475] ThumbEE CPU extension supported.
+[    0.522508] Registering SWP/SWPB emulation handler
+[    0.544944] Loading compiled-in X.509 certificates
+[    0.566288] input: gpio-keys as /devices/platform/gpio-keys/input/input0
+[    0.742092] clk: Disabling unused clocks
+[    0.742238] PM: genpd: Disabling unused power domains
+[    0.780143] Freeing unused kernel image (initmem) memory: 2048K
+[    0.785667] Run /init as init process
+AT-START jfd=00000003 mfd=00000004
+[    0.820230] *** NOT YET: opcode c3 ***
+ATOM code=000000c3 imm=00000000 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000db imm=00000000 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000c3 imm=00000001 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000db imm=00000001 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000c3 imm=00000040 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000db imm=00000040 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000c3 imm=00000041 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000db imm=00000041 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000c3 imm=00000050 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000db imm=00000050 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000c3 imm=00000051 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000db imm=00000051 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000c3 imm=000000a0 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000db imm=000000a0 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000c3 imm=000000a1 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000db imm=000000a1 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000c3 imm=000000e1 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000db imm=000000e1 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000c3 imm=000000f1 loaded=00000004 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000db imm=000000f1 loaded=00000004 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000c3 imm=00000100 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+  reject i=ffffffa1 j=ffffffa1
+ATOM code=000000db imm=00000100 loaded=00000000 rej=00000005 jited=00000000 bad=00000000
+[    2.892221] unknown opcode d3
+ATOM code=000000d3 imm=00000100 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000cb imm=00000100 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000c3 imm=00000110 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+  reject i=ffffffa1 j=ffffffa1
+ATOM code=000000db imm=00000110 loaded=00000000 rej=00000005 jited=00000000 bad=00000000
+ATOM code=000000d3 imm=00000110 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000cb imm=00000110 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+ATOM-TOTAL loaded=00000080 rej=0000000a jited=00000000 runs=0000a200 BAD=00000000
+SELFLOOP arg=00000000 interp cnt=00000022 hit=00000000 fall=00000001 ret=00000055 | jit cnt=00000022 hit=00000000 fall=00000001 ret=00000055  same
+PINGPONG arg=00000000 interp cnt=00000022 hit=00000000 fall=00000001 ret=00000055 | jit cnt=00000022 hit=00000000 fall=00000001 ret=00000055  same
+ INDEX arg=00000000 interp cnt=00000001 hit=00000000 fall=00000001 ret=00000055 | jit cnt=00000001 hit=00000000 fall=00000001 ret=00000055  same
+ INDEX arg=00000001 interp cnt=00000001 hit=00000001 fall=00000000 ret=00000077 | jit cnt=00000001 hit=00000001 fall=00000000 ret=00000077  same
+ INDEX arg=00000003 interp cnt=00000001 hit=00000000 fall=00000001 ret=00000055 | jit cnt=00000001 hit=00000000 fall=00000001 ret=00000055  same
+ INDEX arg=00000004 interp cnt=00000001 hit=00000000 fall=00000001 ret=00000055 | jit cnt=00000001 hit=00000000 fall=00000001 ret=00000055  same
+ INDEX arg=00000005 interp cnt=00000001 hit=00000000 fall=00000001 ret=00000055 | jit cnt=00000001 hit=00000000 fall=00000001 ret=00000055  same
+ INDEX arg=7fffffff interp cnt=00000001 hit=00000000 fall=00000001 ret=00000055 | jit cnt=00000001 hit=00000000 fall=00000001 ret=00000055  same
+ INDEX arg=80000000 interp cnt=00000001 hit=00000000 fall=00000001 ret=00000055 | jit cnt=00000001 hit=00000000 fall=00000001 ret=00000055  same
+ INDEX arg=ffffffff interp cnt=00000001 hit=00000000 fall=00000001 ret=00000055 | jit cnt=00000001 hit=00000000 fall=00000001 ret=00000055  same
+hi=00000001 INDEX arg=00000001 interp cnt=00000001 hit=00000001 fall=00000000 ret=00000077 | jit cnt=00000001 hit=00000001 fall=00000000 ret=00000077  same
+hi=00000001 INDEX arg=00000004 interp cnt=00000001 hit=00000000 fall=00000001 ret=00000055 | jit cnt=00000001 hit=00000000 fall=00000001 ret=00000055  same
+hi=ffffffff INDEX arg=00000001 interp cnt=00000001 hit=00000001 fall=00000000 ret=00000077 | jit cnt=00000001 hit=00000001 fall=00000000 ret=00000077  same
+hi=ffffffff INDEX arg=ffffffff interp cnt=00000001 hit=00000000 fall=00000001 ret=00000055 | jit cnt=00000001 hit=00000000 fall=00000001 ret=00000055  same
+OOB-THEN-VALID arg=00000000 interp cnt=00000001 hit=00000001 fall=00000000 ret=00000077 | jit cnt=00000001 hit=00000001 fall=00000000 ret=00000077  same
+OOB-THEN-VALID arg=00000001 interp cnt=00000001 hit=00000001 fall=00000000 ret=00000077 | jit cnt=00000001 hit=00000001 fall=00000000 ret=00000077  same
+OOB-THEN-VALID arg=00000020 interp cnt=00000001 hit=00000001 fall=00000000 ret=00000077 | jit cnt=00000001 hit=00000001 fall=00000000 ret=00000077  same
+OOB-THEN-VALID arg=00000021 interp cnt=00000001 hit=00000001 fall=00000000 ret=00000077 | jit cnt=00000001 hit=00000001 fall=00000000 ret=00000077  same
+OOB-THEN-VALID arg=00000022 interp cnt=00000001 hit=00000001 fall=00000000 ret=00000077 | jit cnt=00000001 hit=00000001 fall=00000000 ret=00000077  same
+OOB-THEN-VALID arg=00000028 interp cnt=00000001 hit=00000001 fall=00000000 ret=00000077 | jit cnt=00000001 hit=00000001 fall=00000000 ret=00000077  same
+EMPTY-THEN-VALID arg=00000000 interp cnt=00000001 hit=00000001 fall=00000000 ret=00000077 | jit cnt=00000001 hit=00000001 fall=00000000 ret=00000077  same
+EMPTY-THEN-VALID arg=00000001 interp cnt=00000001 hit=00000001 fall=00000000 ret=00000077 | jit cnt=00000001 hit=00000001 fall=00000000 ret=00000077  same
+EMPTY-THEN-VALID arg=00000020 interp cnt=00000001 hit=00000001 fall=00000000 ret=00000077 | jit cnt=00000001 hit=00000001 fall=00000000 ret=00000077  same
+EMPTY-THEN-VALID arg=00000021 interp cnt=00000001 hit=00000001 fall=00000000 ret=00000077 | jit cnt=00000001 hit=00000000 fall=00000001 ret=00000055  DIFF JIT!=EXPECTED
+EMPTY-THEN-VALID arg=00000022 interp cnt=00000001 hit=00000001 fall=00000000 ret=00000077 | jit cnt=00000001 hit=00000000 fall=00000001 ret=00000055  DIFF JIT!=EXPECTED
+EMPTY-THEN-VALID arg=00000028 interp cnt=00000001 hit=00000001 fall=00000000 ret=00000077 | jit cnt=00000001 hit=00000000 fall=00000001 ret=00000055  DIFF JIT!=EXPECTED
+MIXED atomic-prog fd=00000007 jited_len=00000000 insert into jited array rc=ffffffea  ok
+AT-TOTAL tc_loaded=00000067 harness_fails=00000000 tc_bad_cases=00000003
+AT-DONE
+[    3.638012] reboot: Power down

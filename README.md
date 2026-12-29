@@ -1,49 +1,70 @@
 # Linux BPF JIT miscompilations
 
-Four cases where a Linux BPF JIT computes a different result than the eBPF
-interpreter. Each was found by differential testing of the JIT against the
-interpreter, confirmed under QEMU with before/after boots, and submitted
-upstream. All four are public on the kernel mailing list; this repository
-collects the reproducers, evidence and fixes in one place.
+19 fixes for cases where a Linux BPF JIT computes a different result than the
+eBPF interpreter, on 32-bit and less common 64-bit architectures. One of them,
+`mips-atomic64-fetch`, is a bug in the kernel's MIPS atomics that the same tests
+found. This repository collects the fixes, evidence and test programs, which are
+otherwise spread over many mailing list threads.
+
+**All of them are posted and under review. None is merged yet** (2026-12-30).
 
 | # | Arch | Bug | Fixes | Upstream |
 |---|------|-----|-------|----------|
-| 1 | powerpc64 | shift-by-register count not masked (ALU32 & ALU64) | `156d0e290e96` | [PATCH bpf](https://lore.kernel.org/bpf/20261228182723.664809-1-utkuerol71@gmail.com/) |
-| 2 | powerpc32 | MOV merged into the next ALU instruction (wrong value; also miscompiles cBPF) | `19daf0aef84f` | [v3 1/2](https://lore.kernel.org/bpf/20261229001500.742424-1-utkuerol71@gmail.com/) |
-| 3 | powerpc32 | 32-bit shift-by-register count not masked | `51c66ad849a7` | [v3 2/2](https://lore.kernel.org/bpf/20261229001500.742424-1-utkuerol71@gmail.com/) |
-| 4 | arm32 | shift-by-register count not masked (ALU32 & ALU64) | `39c13c204bb1` | [PATCH bpf](https://lore.kernel.org/bpf/20261229120758.854973-1-utkuerol71@gmail.com/) |
+| 1 | powerpc64 | [shift by register: count not masked (32 and 64 bits)](ppc64-shift-mask/) | `156d0e290e96` | [PATCH bpf](https://lore.kernel.org/bpf/20261228182723.664809-1-utkuerol71@gmail.com/) |
+| 2 | powerpc32 | [MOV merged into the next ALU instruction (also miscompiles classic BPF)](ppc32-mov-fold/) | `19daf0aef84f` | [v3 1/2](https://lore.kernel.org/bpf/20261229001500.742424-1-utkuerol71@gmail.com/) |
+| 3 | powerpc32 | [32-bit shift by register: count not masked](ppc32-shift-mask/) | `51c66ad849a7` | [v3 2/2](https://lore.kernel.org/bpf/20261229001500.742424-1-utkuerol71@gmail.com/) |
+| 4 | powerpc32 | [64-bit division and modulo by a constant: wrong shift and rounding](ppc32-divmod-const/) | `51c66ad849a7`, `8ecf3c1dab1c` | [1/3](https://lore.kernel.org/bpf/20261229224323.1656722-1-utkuerol71@gmail.com/) |
+| 5 | powerpc32 | [64-bit right shift with dst == src](ppc32-shift64-same-reg/) | `51c66ad849a7` | [2/3](https://lore.kernel.org/bpf/20261229224323.1656722-1-utkuerol71@gmail.com/) |
+| 6 | powerpc32 | [sign-extending load leaves a stale high word](ppc32-memsx/) | `8ecf3c1dab1c` | [3/3](https://lore.kernel.org/bpf/20261229224323.1656722-1-utkuerol71@gmail.com/) |
+| 7 | arm32 | [shift by register: count not masked (32 and 64 bits)](arm32-shift-mask/) | `39c13c204bb1` | [v2](https://lore.kernel.org/bpf/20261229125922.860042-1-utkuerol71@gmail.com/) |
+| 8 | arm32 | [tail call to an empty slot uses up the tail call limit](arm32-tailcall-count/) | `39c13c204bb1` | [PATCH bpf](https://lore.kernel.org/bpf/20261229223725.1655672-1-utkuerol71@gmail.com/) |
+| 9 | riscv32 | [64-bit shift by register: count not masked, and overwritten when dst == src](riscv32-shift64/) | `5f316b65e99f` | [PATCH bpf (list search)](https://lore.kernel.org/bpf/?q=s%3Ariscv+s%3AMask+s%3Ashift+s%3AALU64) |
+| 10 | riscv32 | [tail call to an empty slot uses up the tail call limit](riscv32-tailcall-count/) | `ebf7f6f0a6cd` | [v3](https://lore.kernel.org/bpf/20261229193303.1130041-1-utkuerol71@gmail.com/) |
+| 11 | x86-32 | [64-bit shift by register: count not masked](x86-32-shift64/) | `03f5781be2c7` | [v3](https://lore.kernel.org/bpf/20261229174307.1031274-1-utkuerol71@gmail.com/) |
+| 12 | mips32 | [tail call to an empty slot uses up the tail call limit](mips32-tailcall-count/) | `eb63cfcd2ee8` | [v2](https://lore.kernel.org/bpf/20261229194206.1132404-1-utkuerol71@gmail.com/) |
+| 13 | mips32 | [64-bit shift with dst == src](mips32-shift64-same-reg/) | `eb63cfcd2ee8` | [1/2](https://lore.kernel.org/bpf/20261229223714.1655609-1-utkuerol71@gmail.com/) |
+| 14 | mips64 | [failed tail calls (empty slot or bad index) use up the tail call limit](mips64-tailcall-count/) | `fbc802de6b10` | [PATCH bpf](https://lore.kernel.org/bpf/20261229193316.1130140-1-utkuerol71@gmail.com/) |
+| 15 | mips64 | [`atomic64_fetch_*()` return only 32 bits (kernel-wide, not a JIT bug)](mips-atomic64-fetch/) | `a38ee6bb14a4` | [PATCH](https://lore.kernel.org/linux-mips/20261229224315.1656672-1-utkuerol71@gmail.com/) |
+| 16 | mips64 | [tail call index compared as 64 bits](mips64-tailcall-index/) | `fbc802de6b10` | [2/2](https://lore.kernel.org/bpf/20261229223714.1655609-1-utkuerol71@gmail.com/) |
+| 17 | sparc64 | [tail call to an empty slot uses up the tail call limit](sparc64-tailcall-count/) | `7a12b5031c6b` | [PATCH bpf](https://lore.kernel.org/bpf/20261229193418.1130257-1-utkuerol71@gmail.com/) |
+| 18 | sparc64 | [tail call index compared as 64 bits](sparc64-tailcall-index/) | `7a12b5031c6b` | [2/2](https://lore.kernel.org/bpf/20261229223656.1655556-1-utkuerol71@gmail.com/) |
+| 19 | sparc64 | [immediate of a 64-bit store not sign extended](sparc64-store-imm/) | `7a12b5031c6b` | [1/2](https://lore.kernel.org/bpf/20261229223656.1655556-1-utkuerol71@gmail.com/) |
 
-## Common root cause
+The `Fixes` column is the commit that each patch blames, not a merge.
 
-RFC 9669 §4.1 defines a shift by register as `dst <<= (src & mask)`, with
-`mask` 31 for 32-bit and 63 for 64-bit operations. The interpreter implements
-that. Several target ISAs take the shift count from more bits than the operand
-width (PowerPC word shifts use 6 bits, doubleword 7; ARM register shifts use
-`Rs[7:0]`), so a count at or beyond the width clears the result or fills it with
-the sign instead of wrapping. The JITs emitted the raw instruction without
-masking.
+## Kinds of bugs
 
-The verifier widens the result of a shift by register to the full range, so the
-JIT value stays inside the tracked range and bounds checks still hold: the
-effect is a silent wrong value, not an out-of-bounds access. Bug #2 is
-different — it can make a register hold a value the verifier does not track.
+- **Shift count not masked.** RFC 9669 section 4.1 masks the count of a shift by
+  register with 31 or 63. Several CPUs use more bits of the count, and the JITs
+  emitted the plain instruction.
+- **Shift count overwritten.** On 32-bit CPUs a 64-bit shift takes several
+  instructions. With dst == src, writing the low word first destroys the count.
+- **Tail call limit.** A tail call that fails must not count towards the limit of
+  33. The interpreter was changed in `3733f4be2870`; these JITs count too early.
+- **Tail call index.** The index is a u32, but was compared as 64 bits.
+- **Wrong extension, shift or rounding** of immediates, loads and divisions.
 
-Bugs #2, #3 and #4 are reachable unprivileged: `bpf_convert_filter()` maps
-classic BPF to the same patterns, and classic BPF (`SO_ATTACH_FILTER`, seccomp)
-is not re-checked by the eBPF verifier.
+## Impact
 
-## Status
+Most of these give a silent wrong value or a missed tail call. Two are different:
+with `ppc32-mov-fold` and `ppc32-divmod-const` a register can hold a value outside
+of the range that the verifier tracks. For these two, the program that shows it is
+held until the fix is merged.
 
-Each patch is under review on the BPF list; none is merged yet. The `Fixes:`
-column is the commit each patch blames, not a merge. Directories per bug hold
-the reproducer, the fix as posted, and before/after evidence.
+`ppc32-mov-fold`, `ppc32-shift-mask` and `arm32-shift-mask` can also be reached
+from classic BPF (`SO_ATTACH_FILTER`, seccomp) without privileges.
 
-## Provenance
+## Layout
 
-- Archived on Zenodo; the concept DOI resolves to the latest version:
-  https://doi.org/10.5281/zenodo.25726393 (version 1, tag `v1`, archived only
-  powerpc64 (#1); the current version adds the powerpc32 and arm32 bugs).
-- Hashes for each directory are in its `SHA256SUMS.txt`.
+Each directory has a README, the patch as posted, logs from before and after the
+fix, and `SHA256SUMS.txt`. Shared test programs are in [`harness`](harness/). All
+results are from QEMU unless a README says otherwise. The name of the build machine
+was replaced in the logs added on 2026-12-30.
+
+## Archive
+
+The first four bugs (`ppc64-shift-mask`, `ppc32-mov-fold`, `ppc32-shift-mask`,
+`arm32-shift-mask`) are archived on Zenodo: https://doi.org/10.5281/zenodo.25726393
 
 ## License
 

@@ -1,0 +1,102 @@
+From 7019614628dcac25060bc0f21b56bd2008563dec Mon Sep 17 00:00:00 2001
+From: Utku Erol <utkuerol71@gmail.com>
+Date: Tue, 29 Dec 2026 22:02:45 +0300
+Subject: [PATCH bpf] mips, bpf: Do not count untaken tail calls in the MIPS64
+ JIT
+
+emit_tail_call() decrements the tail call counter in the delay slot of
+the bounds-check branch, before it checks whether the index is in bounds
+and whether the target slot is populated.  A MIPS branch delay slot is
+executed whether or not the branch is taken, so the counter is consumed
+even when the index is out of bounds; it is also consumed before the
+NULL-slot check.  Either way a tail call that is not actually taken still
+spends one of MAX_TAIL_CALL_CNT.
+
+The interpreter does neither: it returns without counting when the index
+is out of bounds, and only counts a tail call once the target program is
+known to be non-NULL (see commit 3733f4be2870 ("bpf: Do not increment
+tailcall count when prog is NULL")).
+
+As a result, after MAX_TAIL_CALL_CNT tail calls to empty slots or
+out-of-bounds indices the JIT refuses a subsequent valid tail call that
+the interpreter still runs.
+
+Stop decrementing the counter in the bounds-check delay slot.  Check it
+without consuming it before the NULL-slot test, and decrement it only
+once the target program is known to be non-NULL, so the counter matches
+the interpreter for both out-of-bounds and empty-slot tail calls.  The
+same NULL-slot fix was applied to the s390 JIT in commit e4094d56c559
+("s390/bpf: Do not increment tailcall count when prog is NULL") and to
+the powerpc64 JIT in commit 521bd39d9d28 ("powerpc64/bpf: do not
+increment tailcall count when prog is NULL").
+
+Fixes: fbc802de6b10 ("mips, bpf: Add new eBPF JIT for 64-bit MIPS")
+Cc: stable@vger.kernel.org
+Signed-off-by: Utku Erol <utkuerol71@gmail.com>
+---
+Tested under QEMU (malta, 64-bit MIPS, MIPS64R2) with
+BPF_PROG_TEST_RUN, comparing the JIT against the interpreter:
+
+  M1     1 empty-slot tail call:
+         interpreter 0xb1, JIT 0xb1
+  M2     33 empty-slot tail calls, then a valid tail call:
+         interpreter 0xcc, unfixed JIT 0xb2, fixed JIT 0xcc
+  M2ctl  32 empty-slot tail calls, then a valid tail call:
+         interpreter 0xcc, JIT 0xcc
+  M3     33 out-of-bounds tail calls, then a valid tail call:
+         interpreter 0xcc, unfixed JIT 0xb4, fixed JIT 0xcc
+  M3ctl  32 out-of-bounds tail calls, then a valid tail call:
+         interpreter 0xcc, JIT 0xcc
+
+M2 and M3 are the two divergences: the interpreter runs the final valid
+tail call while the unfixed JIT rejects it, because the JIT consumed the
+counter on the 33 empty-slot (M2) or out-of-bounds (M3) tail calls.  The
+32-call controls run on both, confirming each divergence appears exactly
+at the MAX_TAIL_CALL_CNT (33) boundary.
+
+A chain of 40 programs, each tail-calling the next, stops after 33 tail
+calls on both the interpreter and the fixed JIT, so the limit itself is
+unchanged.
+
+ arch/mips/net/bpf_jit_comp64.c | 18 +++++++++++++++---
+ 1 file changed, 15 insertions(+), 3 deletions(-)
+
+diff --git a/arch/mips/net/bpf_jit_comp64.c b/arch/mips/net/bpf_jit_comp64.c
+index b729e5cd438f..84852e70c8eb 100644
+--- a/arch/mips/net/bpf_jit_comp64.c
++++ b/arch/mips/net/bpf_jit_comp64.c
+@@ -574,9 +574,18 @@ static int emit_tail_call(struct jit_context *ctx)
+ 	emit(ctx, sltu, tmp, ind, tmp);           /* tmp = ind < t1          */
+ 	emit(ctx, beqz, tmp, get_offset(ctx, 1)); /* PC += off(1) if tmp == 0*/
+ 
+-	/* if (--TCC < 0) goto out */
+-	emit(ctx, daddiu, tcc, tcc, -1);          /* tcc-- (delay slot)      */
+-	emit(ctx, bltz, tcc, get_offset(ctx, 1)); /* PC += off(1) if tcc < 0 */
++	/*
++	 * if (TCC <= 0) goto out;
++	 *
++	 * Only check the counter here; it is decremented below once the
++	 * target program is known to be non-NULL, so that a tail call to an
++	 * empty slot or an out-of-bounds index does not consume the counter
++	 * (matching the interpreter).  The decrement used to sit in the delay
++	 * slot of the bounds-check branch above, so the counter was consumed
++	 * even for an out-of-bounds index.
++	 */
++	emit(ctx, nop);                           /* Delay slot              */
++	emit(ctx, blez, tcc, get_offset(ctx, 1)); /* PC += off(1) if tcc <= 0*/
+ 						  /* (next insn delay slot)  */
+ 	/* prog = ary->ptrs[ind] */
+ 	off = offsetof(struct bpf_array, ptrs);
+@@ -590,6 +599,9 @@ static int emit_tail_call(struct jit_context *ctx)
+ 	emit(ctx, beqz, tmp, get_offset(ctx, 1)); /* PC += off(1) if tmp == 0*/
+ 	emit(ctx, nop);                           /* Delay slot              */
+ 
++	/* The tail call will be taken, so consume one from the counter. */
++	emit(ctx, daddiu, tcc, tcc, -1);          /* tcc--                   */
++
+ 	/* func = prog->bpf_func + 8 (prologue skip offset) */
+ 	off = offsetof(struct bpf_prog, bpf_func);
+ 	if (off > 0x7fff)
+-- 
+2.34.1
+

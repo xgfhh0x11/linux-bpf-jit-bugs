@@ -1,0 +1,43 @@
+From da090d6a8ff0991c098b0fed78f9629f95c04c5f Mon Sep 17 00:00:00 2001
+From: Utku Erol <utkuerol71@gmail.com>
+Date: Tue, 29 Dec 2026 23:34:53 +0300
+Subject: [PATCH bpf 3/3] bpf, powerpc: Always sign extend BPF_MEMSX loads on PPC32
+
+The JIT writes the high word of the destination of a sign-extending load
+only if the verifier does not insert zero extensions. But BPF_MEMSX
+defines a 64-bit register, so the verifier never inserts anything for it,
+and the high word keeps its old value.
+
+Always write the high word.
+
+Found using my test setup and fixed with AI assistance (Claude).
+Tested by comparing the JIT with the interpreter under qemu-system-ppc
+(mac99) with BPF_JIT_ALWAYS_ON=n, over three boots each: 240 test cases
+gave a different result than the interpreter before, and none after.
+BPF_PROBE_MEMSX was not tested.
+
+Fixes: 8ecf3c1dab1c ("powerpc/bpf/32: Fix failing test_bpf tests")
+Cc: stable@vger.kernel.org
+Signed-off-by: Utku Erol <utkuerol71@gmail.com>
+---
+ arch/powerpc/net/bpf_jit_comp32.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/arch/powerpc/net/bpf_jit_comp32.c b/arch/powerpc/net/bpf_jit_comp32.c
+index 3acef5dac17c..856727bf97d1 100644
+--- a/arch/powerpc/net/bpf_jit_comp32.c
++++ b/arch/powerpc/net/bpf_jit_comp32.c
+@@ -1099,8 +1099,8 @@ int bpf_jit_build_body(struct bpf_prog *fp, u32 *image, u32 *fimage, struct code
+ 					EMIT(PPC_RAW_LWZ(dst_reg, src_reg, off));
+ 					break;
+ 				}
+-				if (!fp->aux->verifier_zext)
+-					EMIT(PPC_RAW_SRAWI(dst_reg_h, dst_reg, 31));
++				/* A 64-bit result: the verifier does not extend it */
++				EMIT(PPC_RAW_SRAWI(dst_reg_h, dst_reg, 31));
+ 
+ 			} else {
+ 				switch (size) {
+-- 
+2.34.1
+

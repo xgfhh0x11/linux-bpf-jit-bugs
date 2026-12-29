@@ -1,0 +1,18 @@
+Linux version 7.4.0-gc5515cf58c5a-dirty (root@build) (Ubuntu clang version 20.1.8 (++20250708082409+6fb913d3e2ec-1~exp1~20250708202428.132), Ubuntu LLD 20.1.8) #1 SMP Tue Dec 29 23:23:47 +03 2026
+earlycon: uart8250 I/O:0x3f8 (options '38400n8')
+printk: legacy bootconsole [uart8250] enabled
+CPU0 revision is: 00019300 (MIPS 24Kc)
+FPU revision is: 00739300
+MIPS: machine is mti,malta
+Software DMA cache coherency enabled
+V3-START jfd=00000003 mfd=00000004 map=77b54000
+X code=0000006c off=00000000 loaded=00000019 rej=00000000 runs=00005654 mm=00000000
+X code=0000007c off=00000000 loaded=00000019 rej=00000000 runs=00005654 mm=00000000
+X code=000000cc off=00000000 loaded=00000019 rej=00000000 runs=00005654 mm=00000000
+X code=0000006f off=00000000 loaded=00000019 rej=00000000 runs=00005654 mm=00000000
+X code=0000007f off=00000000 loaded=00000019 rej=00000000 runs=00005654 mm=00000000
+X code=000000cf off=00000000 loaded=00000019 rej=00000000 runs=00005654 mm=00000000
+V3-TOTAL loaded=00000096 rejected=00000000 loadasym_or_jitstate=00000000 runs=000205f8 runerr=00000000 MISMATCH=00000000
+V3-DONE
+reboot: Power down
+rc=0

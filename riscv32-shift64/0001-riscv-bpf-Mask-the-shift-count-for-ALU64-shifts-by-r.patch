@@ -1,0 +1,113 @@
+From 0d67be3d95ac34e218455628fbba8eb61da9e6da Mon Sep 17 00:00:00 2001
+From: Utku Erol <utkuerol71@gmail.com>
+Date: Tue, 29 Dec 2026 18:43:50 +0300
+Subject: [PATCH bpf] riscv, bpf: Mask the shift count for ALU64 shifts by
+ register in RV32 JIT
+
+The RV32 JIT emits a 64-bit shift by register (BPF_ALU64 | BPF_{LSH,RSH,
+ARSH} | BPF_X) by branching on whether the shift amount is below or at
+least 32 and synthesising the result from 32-bit shifts.  The amount is
+taken straight from the source register and is never masked, while the
+interpreter masks a 64-bit shift amount with 63.
+
+A shift amount of 64 or more therefore diverges.  For example, a left
+shift by 64 leaves the value unchanged in the interpreter (64 & 63 == 0),
+but the JIT takes the ">= 32" path and produces a shift by 32.
+
+The generated sequence also uses the source register as the amount
+throughout, including after the destination low word has been written.
+When the source and destination are the same register the amount is
+clobbered before the high word is shifted, so the result is wrong even
+for valid amounts of 1..31.
+
+Mask the amount with 63 once into a scratch register and use that
+register for the whole sequence.  This matches the interpreter and also
+removes the source/destination aliasing problem.
+
+Fixes: 5f316b65e99f ("riscv, bpf: Add RV32G eBPF JIT")
+Signed-off-by: Utku Erol <utkuerol71@gmail.com>
+---
+ arch/riscv/net/bpf_jit_comp32.c | 32 ++++++++++++++++++++------------
+ 1 file changed, 20 insertions(+), 12 deletions(-)
+
+diff --git a/arch/riscv/net/bpf_jit_comp32.c b/arch/riscv/net/bpf_jit_comp32.c
+index a32fb59b74e9..46a06ade30ea 100644
+--- a/arch/riscv/net/bpf_jit_comp32.c
++++ b/arch/riscv/net/bpf_jit_comp32.c
+@@ -410,6 +410,11 @@ static void emit_alu_r64(const s8 *dst, const s8 *src,
+ 	const s8 *tmp2 = bpf2rv32[TMP_REG_2];
+ 	const s8 *rd = bpf_get_reg64(dst, tmp1, ctx);
+ 	const s8 *rs = bpf_get_reg64(src, tmp2, ctx);
++	/*
++	 * Shifts keep the masked count here: src may be the same register as
++	 * dst, which is written before the last use of the count.
++	 */
++	const s8 count = lo(tmp2);
+ 
+ 	switch (op) {
+ 	case BPF_MOV:
+@@ -456,46 +461,49 @@ static void emit_alu_r64(const s8 *dst, const s8 *src,
+ 		emit(rv_add(hi(rd), hi(rd), RV_REG_T1), ctx);
+ 		break;
+ 	case BPF_LSH:
+-		emit(rv_addi(RV_REG_T0, lo(rs), -32), ctx);
++		emit(rv_andi(count, lo(rs), 63), ctx);
++		emit(rv_addi(RV_REG_T0, count, -32), ctx);
+ 		emit(rv_blt(RV_REG_T0, RV_REG_ZERO, 8), ctx);
+ 		emit(rv_sll(hi(rd), lo(rd), RV_REG_T0), ctx);
+ 		emit(rv_addi(lo(rd), RV_REG_ZERO, 0), ctx);
+ 		emit(rv_jal(RV_REG_ZERO, 16), ctx);
+ 		emit(rv_addi(RV_REG_T1, RV_REG_ZERO, 31), ctx);
+ 		emit(rv_srli(RV_REG_T0, lo(rd), 1), ctx);
+-		emit(rv_sub(RV_REG_T1, RV_REG_T1, lo(rs)), ctx);
++		emit(rv_sub(RV_REG_T1, RV_REG_T1, count), ctx);
+ 		emit(rv_srl(RV_REG_T0, RV_REG_T0, RV_REG_T1), ctx);
+-		emit(rv_sll(hi(rd), hi(rd), lo(rs)), ctx);
++		emit(rv_sll(hi(rd), hi(rd), count), ctx);
+ 		emit(rv_or(hi(rd), RV_REG_T0, hi(rd)), ctx);
+-		emit(rv_sll(lo(rd), lo(rd), lo(rs)), ctx);
++		emit(rv_sll(lo(rd), lo(rd), count), ctx);
+ 		break;
+ 	case BPF_RSH:
+-		emit(rv_addi(RV_REG_T0, lo(rs), -32), ctx);
++		emit(rv_andi(count, lo(rs), 63), ctx);
++		emit(rv_addi(RV_REG_T0, count, -32), ctx);
+ 		emit(rv_blt(RV_REG_T0, RV_REG_ZERO, 8), ctx);
+ 		emit(rv_srl(lo(rd), hi(rd), RV_REG_T0), ctx);
+ 		emit(rv_addi(hi(rd), RV_REG_ZERO, 0), ctx);
+ 		emit(rv_jal(RV_REG_ZERO, 16), ctx);
+ 		emit(rv_addi(RV_REG_T1, RV_REG_ZERO, 31), ctx);
+ 		emit(rv_slli(RV_REG_T0, hi(rd), 1), ctx);
+-		emit(rv_sub(RV_REG_T1, RV_REG_T1, lo(rs)), ctx);
++		emit(rv_sub(RV_REG_T1, RV_REG_T1, count), ctx);
+ 		emit(rv_sll(RV_REG_T0, RV_REG_T0, RV_REG_T1), ctx);
+-		emit(rv_srl(lo(rd), lo(rd), lo(rs)), ctx);
++		emit(rv_srl(lo(rd), lo(rd), count), ctx);
+ 		emit(rv_or(lo(rd), RV_REG_T0, lo(rd)), ctx);
+-		emit(rv_srl(hi(rd), hi(rd), lo(rs)), ctx);
++		emit(rv_srl(hi(rd), hi(rd), count), ctx);
+ 		break;
+ 	case BPF_ARSH:
+-		emit(rv_addi(RV_REG_T0, lo(rs), -32), ctx);
++		emit(rv_andi(count, lo(rs), 63), ctx);
++		emit(rv_addi(RV_REG_T0, count, -32), ctx);
+ 		emit(rv_blt(RV_REG_T0, RV_REG_ZERO, 8), ctx);
+ 		emit(rv_sra(lo(rd), hi(rd), RV_REG_T0), ctx);
+ 		emit(rv_srai(hi(rd), hi(rd), 31), ctx);
+ 		emit(rv_jal(RV_REG_ZERO, 16), ctx);
+ 		emit(rv_addi(RV_REG_T1, RV_REG_ZERO, 31), ctx);
+ 		emit(rv_slli(RV_REG_T0, hi(rd), 1), ctx);
+-		emit(rv_sub(RV_REG_T1, RV_REG_T1, lo(rs)), ctx);
++		emit(rv_sub(RV_REG_T1, RV_REG_T1, count), ctx);
+ 		emit(rv_sll(RV_REG_T0, RV_REG_T0, RV_REG_T1), ctx);
+-		emit(rv_srl(lo(rd), lo(rd), lo(rs)), ctx);
++		emit(rv_srl(lo(rd), lo(rd), count), ctx);
+ 		emit(rv_or(lo(rd), RV_REG_T0, lo(rd)), ctx);
+-		emit(rv_sra(hi(rd), hi(rd), lo(rs)), ctx);
++		emit(rv_sra(hi(rd), hi(rd), count), ctx);
+ 		break;
+ 	case BPF_NEG:
+ 		emit(rv_sub(lo(rd), RV_REG_ZERO, lo(rd)), ctx);
+-- 
+2.34.1
+

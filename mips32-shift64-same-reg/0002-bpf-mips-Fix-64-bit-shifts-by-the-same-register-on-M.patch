@@ -1,0 +1,46 @@
+From 76932b59d146c6cf0ea1ee1b5c5229d8118243c4 Mon Sep 17 00:00:00 2001
+From: Utku Erol <utkuerol71@gmail.com>
+Date: Tue, 29 Dec 2026 23:34:53 +0300
+Subject: [PATCH bpf 1/2] bpf, mips: Fix 64-bit shifts by the same register on
+ MIPS32
+
+emit_shift_r64() writes the low word of dst before the last use of the
+shift count. When dst and src are the same register and the count is less
+than 32, the count is overwritten and the high word is shifted by a wrong
+amount. For example, r1 >>= r1 with r1 = 0xffffffff80000001 gives
+0xffffffffc0000000 instead of 0x7fffffffc0000000.
+
+Copy the count to a temporary register in that case.
+
+Found using my test setup and fixed with AI assistance (Claude).
+Tested by comparing the JIT with the interpreter under qemu-system-mipsel
+(malta, 24Kf) with BPF_JIT_ALWAYS_ON=n: 55 test cases gave a different
+result than the interpreter before, and none after.
+
+Fixes: eb63cfcd2ee8 ("mips, bpf: Add eBPF JIT for 32-bit MIPS")
+Cc: stable@vger.kernel.org
+Signed-off-by: Utku Erol <utkuerol71@gmail.com>
+---
+ arch/mips/net/bpf_jit_comp32.c | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/arch/mips/net/bpf_jit_comp32.c b/arch/mips/net/bpf_jit_comp32.c
+index 01f1fec7d9b7..49b74c28b93a 100644
+--- a/arch/mips/net/bpf_jit_comp32.c
++++ b/arch/mips/net/bpf_jit_comp32.c
+@@ -433,6 +433,12 @@ static void emit_shift_r64(struct jit_context *ctx,
+ 	u8 t1 = MIPS_R_T8;
+ 	u8 t2 = MIPS_R_T9;
+ 
++	/* lo(dst) is written before the last use of src */
++	if (src == lo(dst)) {
++		emit(ctx, move, MIPS_R_T6, src);
++		src = MIPS_R_T6;
++	}
++
+ 	emit(ctx, andi, t1, src, 32);              /* t1 = src & 32          */
+ 	emit(ctx, beqz, t1, 16);                   /* PC += 16 if t1 == 0    */
+ 	emit(ctx, nor, t2, src, MIPS_R_ZERO);      /* t2 = ~src (delay slot) */
+-- 
+2.34.1
+

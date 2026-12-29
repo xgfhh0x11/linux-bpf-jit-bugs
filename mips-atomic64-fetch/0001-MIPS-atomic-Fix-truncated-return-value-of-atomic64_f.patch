@@ -1,0 +1,56 @@
+From 50e1d62f9f2f3d406d4d7901785ada81994582b0 Mon Sep 17 00:00:00 2001
+From: Utku Erol <utkuerol71@gmail.com>
+Date: Tue, 29 Dec 2026 23:34:53 +0300
+Subject: [PATCH] MIPS: atomic: Fix truncated return value of
+ atomic64_fetch_*()
+
+On a mips64 kernel built with clang 20, Landlock domain IDs are wrong and
+its KUnit tests fail. The IDs start at 2^32 plus a random value, but the
+audit log shows, for example, domain=ffffffffac68650f. All IDs seen there
+in three boots were sign-extended 32-bit values. Over six boots, 3 to 6 of
+the 12 landlock_id tests failed; the number varies because the tests use
+random start values.
+
+ATOMIC_FETCH_OP() declares its temporaries as int also when it generates
+the atomic64 functions, so atomic64_fetch_{add,sub,and,or,xor}() return
+only the low 32 bits of the old value, sign extended. The value in memory
+is correct. ATOMIC_OP_RETURN() uses the right type.
+
+clang emits a sll for the conversion, which drops the high word. GCC 10
+happens to return the full register there: with the same config the tests
+pass and the IDs are correct. But GCC assumes the range of an int as well,
+and folds a comparison of the result with 2^32 to false. The path without
+LL/SC truncates with both compilers.
+
+Use the type passed to the macro.
+
+Found using my test setup and fixed with AI assistance (Claude).
+With the fix, all 12 tests pass and the IDs are above 2^32 in three boots,
+with both compilers. The interpreter uses these functions for BPF_ATOMIC as
+well: with clang, 2160 cases of a BPF test of the 64-bit fetch operations
+returned a wrong value before, and none after. All tests were run under
+qemu-system-mips64el (malta).
+
+Fixes: a38ee6bb14a4 ("MIPS: atomic: Use one macro to generate 32b & 64b functions")
+Cc: stable@vger.kernel.org
+Signed-off-by: Utku Erol <utkuerol71@gmail.com>
+---
+ arch/mips/include/asm/atomic.h | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/arch/mips/include/asm/atomic.h b/arch/mips/include/asm/atomic.h
+index ba188e77768b..9b246de2e2df 100644
+--- a/arch/mips/include/asm/atomic.h
++++ b/arch/mips/include/asm/atomic.h
+@@ -106,7 +106,7 @@ arch_##pfx##_##op##_return_relaxed(type i, pfx##_t * v)			\
+ static __inline__ type							\
+ arch_##pfx##_fetch_##op##_relaxed(type i, pfx##_t * v)			\
+ {									\
+-	int temp, result;						\
++	type temp, result;						\
+ 									\
+ 	if (!kernel_uses_llsc) {					\
+ 		unsigned long flags;					\
+-- 
+2.34.1
+

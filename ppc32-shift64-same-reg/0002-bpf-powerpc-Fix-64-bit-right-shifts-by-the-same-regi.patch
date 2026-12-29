@@ -1,0 +1,78 @@
+From e624c31297109e090ab0cbe77878ade857d330ec Mon Sep 17 00:00:00 2001
+From: Utku Erol <utkuerol71@gmail.com>
+Date: Tue, 29 Dec 2026 23:34:53 +0300
+Subject: [PATCH bpf 2/3] bpf, powerpc: Fix 64-bit right shifts by the same
+ register on PPC32
+
+The 64-bit right shifts by register write the low word of dst before the
+last use of the shift count. When dst and src are the same register, the
+count is overwritten and the high word is shifted by a wrong amount. For
+example, r1 >>= r1 with r1 = 0x5892c1e70000ffff gives 0x5892c1e700000000
+instead of 0.
+
+Write the low word after the last use of the count. The left shift
+already does that.
+
+Found using my test setup and fixed with AI assistance (Claude).
+Tested by comparing the JIT with the interpreter under qemu-system-ppc
+(mac99) with BPF_JIT_ALWAYS_ON=n, over three boots each: 105 test cases
+gave a different result than the interpreter before, and none after.
+
+Fixes: 51c66ad849a7 ("powerpc/bpf: Implement extended BPF on PPC32")
+Cc: stable@vger.kernel.org
+Signed-off-by: Utku Erol <utkuerol71@gmail.com>
+---
+ arch/powerpc/net/bpf_jit_comp32.c | 21 ++++++++++++---------
+ 1 file changed, 12 insertions(+), 9 deletions(-)
+
+diff --git a/arch/powerpc/net/bpf_jit_comp32.c b/arch/powerpc/net/bpf_jit_comp32.c
+index f83787234474..3acef5dac17c 100644
+--- a/arch/powerpc/net/bpf_jit_comp32.c
++++ b/arch/powerpc/net/bpf_jit_comp32.c
+@@ -735,14 +735,15 @@ int bpf_jit_build_body(struct bpf_prog *fp, u32 *image, u32 *fimage, struct code
+ 			break;
+ 		case BPF_ALU64 | BPF_RSH | BPF_X: /* dst >>= src */
+ 			bpf_set_seen_register(ctx, tmp_reg);
++			/* dst_reg may be src_reg: write it last */
+ 			EMIT(PPC_RAW_SUBFIC(_R0, src_reg, 32));
+-			EMIT(PPC_RAW_SRW(dst_reg, src2_reg, src_reg));
+ 			EMIT(PPC_RAW_ADDI(tmp_reg, src_reg, 32));
+ 			EMIT(PPC_RAW_SLW(_R0, src2_reg_h, _R0));
+-			EMIT(PPC_RAW_SRW(tmp_reg, dst_reg_h, tmp_reg));
+-			EMIT(PPC_RAW_OR(dst_reg, dst_reg, _R0));
++			EMIT(PPC_RAW_SRW(tmp_reg, src2_reg_h, tmp_reg));
++			EMIT(PPC_RAW_OR(_R0, _R0, tmp_reg));
+ 			EMIT(PPC_RAW_SRW(dst_reg_h, src2_reg_h, src_reg));
+-			EMIT(PPC_RAW_OR(dst_reg, dst_reg, tmp_reg));
++			EMIT(PPC_RAW_SRW(dst_reg, src2_reg, src_reg));
++			EMIT(PPC_RAW_OR(dst_reg, dst_reg, _R0));
+ 			break;
+ 		case BPF_ALU | BPF_RSH | BPF_K: /* (u32) dst >>= (u32) imm */
+ 			if (imm)
+@@ -774,16 +775,18 @@ int bpf_jit_build_body(struct bpf_prog *fp, u32 *image, u32 *fimage, struct code
+ 			break;
+ 		case BPF_ALU64 | BPF_ARSH | BPF_X: /* (s64) dst >>= src */
+ 			bpf_set_seen_register(ctx, tmp_reg);
++			/* dst_reg may be src_reg: write it after the last use of src_reg */
+ 			EMIT(PPC_RAW_SUBFIC(_R0, src_reg, 32));
+-			EMIT(PPC_RAW_SRW(dst_reg, src2_reg, src_reg));
++			EMIT(PPC_RAW_SRW(tmp_reg, src2_reg, src_reg));
+ 			EMIT(PPC_RAW_SLW(_R0, src2_reg_h, _R0));
++			EMIT(PPC_RAW_OR(_R0, _R0, tmp_reg));
+ 			EMIT(PPC_RAW_ADDI(tmp_reg, src_reg, 32));
+-			EMIT(PPC_RAW_OR(dst_reg, dst_reg, _R0));
+-			EMIT(PPC_RAW_RLWINM(_R0, tmp_reg, 0, 26, 26));
+ 			EMIT(PPC_RAW_SRAW(tmp_reg, src2_reg_h, tmp_reg));
+ 			EMIT(PPC_RAW_SRAW(dst_reg_h, src2_reg_h, src_reg));
+-			EMIT(PPC_RAW_SLW(tmp_reg, tmp_reg, _R0));
+-			EMIT(PPC_RAW_OR(dst_reg, dst_reg, tmp_reg));
++			EMIT(PPC_RAW_ADDI(dst_reg, src_reg, 32));
++			EMIT(PPC_RAW_RLWINM(dst_reg, dst_reg, 0, 26, 26));
++			EMIT(PPC_RAW_SLW(tmp_reg, tmp_reg, dst_reg));
++			EMIT(PPC_RAW_OR(dst_reg, _R0, tmp_reg));
+ 			break;
+ 		case BPF_ALU | BPF_ARSH | BPF_K: /* (s32) dst >>= imm */
+ 			if (imm)
+-- 
+2.34.1
+

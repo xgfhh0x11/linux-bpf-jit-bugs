@@ -1,0 +1,196 @@
+Linux version 7.4.0-gbe374cc8b635-dirty (root@build) (Ubuntu clang version 20.1.8 (++20250708082409+6fb913d3e2ec-1~exp1~20250708202428.132), Ubuntu LLD 20.1.8) #2 SMP Tue Dec 29 22:00:59 +03 2026
+earlycon: uart8250 I/O:0x3f8 (options '38400n8')
+printk: legacy bootconsole [uart8250] enabled
+CPU0 revision is: 00010000 (MIPS GENERIC QEMU)
+FPU revision is: 007f0000
+MIPS: machine is mti,malta
+Software DMA cache coherency enabled
+Initial ramdisk at: 0x900000000ffe0000 (3670 bytes)
+Primary instruction cache 32kB, VIPT, 4-way, linesize 32 bytes.
+Primary data cache 32kB, 4-way, VIPT, no aliases, linesize 32 bytes
+Zone ranges:
+  DMA      [mem 0x0000000000000000-0x0000000000ffffff]
+  DMA32    [mem 0x0000000001000000-0x00000000ffffffff]
+  Normal   empty
+Movable zone start for each node
+Early memory node ranges
+  node   0: [mem 0x0000000000000000-0x000000000fffffff]
+Initmem setup node 0 [mem 0x0000000000000000-0x000000000fffffff]
+percpu: Embedded 5 pages/cpu s39896 r8192 d33832 u81920
+Kernel command line: rd_start=0xffffffff8ffe0000 rd_size=3670 console=ttyS0 panic=1 rdinit=/init
+printk: log buffer data + meta data: 32768 + 114688 = 147456 bytes
+Dentry cache hash table entries: 32768 (order: 4, 262144 bytes, linear)
+Inode-cache hash table entries: 16384 (order: 3, 131072 bytes, linear)
+Writing ErrCtl register=00000000
+Readback ErrCtl register=00000000
+Built 1 zonelists, mobility grouping on.  Total pages: 16384
+mem auto-init: stack:all(zero), heap alloc:off, heap free:off
+SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=1, Nodes=1
+rcu: Hierarchical RCU implementation.
+rcu: 	RCU event tracing is enabled.
+rcu: 	RCU restricting CPUs from NR_CPUS=8 to nr_cpu_ids=1.
+rcu: RCU calculated value of scheduler-enlistment delay is 10 jiffies.
+rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=1
+NR_IRQS: 256
+rcu: srcu_init: Setting srcu_struct sizes based on contention.
+clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604462750000 ns
+CPU frequency 333.33 MHz
+clocksource: MIPS: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 11467552541 ns
+sched_clock: 32 bits at 167MHz, resolution 5ns, wraps every 12884890621ns
+Console: colour dummy device 80x25
+Calibrating delay loop... 3866.62 BogoMIPS (lpj=19333120)
+pid_max: default: 32768 minimum: 301
+VFS: Disk quotas dquot_6.6.0
+VFS: Dquot-cache hash table entries: 2048 (16384 bytes)
+Mount-cache hash table entries: 2048 (order: 0, 16384 bytes, linear)
+Mountpoint-cache hash table entries: 2048 (order: 0, 16384 bytes, linear)
+VFS: Finished mounting rootfs on nullfs
+rcu: Hierarchical SRCU implementation.
+rcu: 	Max phase no-delay instances is 1000.
+smp: Bringing up secondary CPUs ...
+smp: Brought up 1 node, 1 CPU
+Memory: 242384K/262144K available (11536K kernel code, 478K rwdata, 2104K rodata, 576K init, 265K bss, 17440K reserved, 0K cma-reserved)
+devtmpfs: initialized
+posixtimers hash table entries: 512 (order: 0, 8192 bytes, linear)
+futex hash table entries: 256 (16384 bytes on 1 NUMA nodes, total 16 KiB, linear).
+NET: Registered PF_NETLINK/PF_ROUTE protocol family
+SCSI subsystem initialized
+pps_core: LinuxPPS API ver. 1 registered
+pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+PTP clock support registered
+PCI host bridge to bus 0000:00
+pci_bus 0000:00: root bus resource [mem 0x10000000-0x17ffffff]
+pci_bus 0000:00: root bus resource [io  0x0000-0x1fffff]
+pci_bus 0000:00: No busn resource found for root bus, will use [bus 00-ff]
+pci 0000:00:00.0: [11ab:4620] type 00 class 0x060000 conventional PCI endpoint
+pci 0000:00:00.0: [Firmware Bug]: BAR 1: invalid; can't size
+pci 0000:00:00.0: [Firmware Bug]: BAR 2: invalid; can't size
+pci 0000:00:00.0: [Firmware Bug]: BAR 3: invalid; can't size
+pci 0000:00:00.0: [Firmware Bug]: BAR 4: invalid; can't size
+pci 0000:00:00.0: [Firmware Bug]: BAR 5: invalid; can't size
+pci 0000:00:0a.0: [8086:7110] type 00 class 0x060100 conventional PCI endpoint
+pci 0000:00:0a.1: [8086:7111] type 00 class 0x010180 conventional PCI endpoint
+pci 0000:00:0a.1: BAR 4 [io  0x0000-0x000f]
+pci 0000:00:0a.1: BAR 0 [io  0x01f0-0x01f7]: legacy IDE quirk
+pci 0000:00:0a.1: BAR 1 [io  0x03f6]: legacy IDE quirk
+pci 0000:00:0a.1: BAR 2 [io  0x0170-0x0177]: legacy IDE quirk
+pci 0000:00:0a.1: BAR 3 [io  0x0376]: legacy IDE quirk
+pci 0000:00:0a.2: [8086:7112] type 00 class 0x0c0300 conventional PCI endpoint
+pci 0000:00:0a.2: BAR 4 [io  0x0000-0x001f]
+pci 0000:00:0a.3: [8086:7113] type 00 class 0x068000 conventional PCI endpoint
+pci 0000:00:0a.3: quirk: [io  0x1000-0x103f] claimed by PIIX4 ACPI
+pci 0000:00:0a.3: quirk: [io  0x1100-0x110f] claimed by PIIX4 SMB
+pci 0000:00:0b.0: [1022:2000] type 00 class 0x020000 conventional PCI endpoint
+pci 0000:00:0b.0: BAR 0 [io  0x0000-0x001f]
+pci 0000:00:0b.0: BAR 1 [mem 0x00000000-0x0000001f]
+pci 0000:00:0b.0: ROM [mem 0x00000000-0x0007ffff pref]
+pci 0000:00:12.0: [1013:00b8] type 00 class 0x030000 conventional PCI endpoint
+pci 0000:00:12.0: BAR 0 [mem 0x00000000-0x01ffffff pref]
+pci 0000:00:12.0: BAR 1 [mem 0x00000000-0x00000fff]
+pci 0000:00:12.0: ROM [mem 0x00000000-0x0000ffff pref]
+pci_bus 0000:00: busn_res: [bus 00-ff] end is updated to 00
+pci 0000:00:12.0: BAR 0 [mem 0x10000000-0x11ffffff pref]: assigned
+pci 0000:00:0b.0: ROM [mem 0x12000000-0x1207ffff pref]: assigned
+pci 0000:00:12.0: ROM [mem 0x12080000-0x1208ffff pref]: assigned
+pci 0000:00:12.0: BAR 1 [mem 0x12090000-0x12090fff]: assigned
+pci 0000:00:0a.2: BAR 4 [io  0x1040-0x105f]: assigned
+pci 0000:00:0b.0: BAR 0 [io  0x1060-0x107f]: assigned
+pci 0000:00:0b.0: BAR 1 [mem 0x12091000-0x1209101f]: assigned
+pci 0000:00:0a.1: BAR 4 [io  0x1080-0x108f]: assigned
+pci 0000:00:12.0: vgaarb: bridge control possible
+pci 0000:00:12.0: vgaarb: VGA device added: decodes=io+mem,owns=none,locks=none
+vgaarb: loaded
+clocksource: Switched to clocksource MIPS
+NET: Registered PF_INET protocol family
+IP idents hash table entries: 4096 (order: 1, 32768 bytes, linear)
+tcp_listen_portaddr_hash hash table entries: 1024 (order: 0, 16384 bytes, linear)
+TCP established hash table entries: 2048 (order: 0, 16384 bytes, linear)
+TCP bind hash table entries: 2048 (order: 2, 65536 bytes, linear)
+TCP: Hash tables configured (established 2048 bind 2048)
+UDP hash table entries: 256 (order: 0, 16384 bytes, linear)
+NET: Registered PF_UNIX/PF_LOCAL protocol family
+RPC: Registered named UNIX socket transport module.
+RPC: Registered udp transport module.
+RPC: Registered tcp transport module.
+RPC: Registered tcp-with-tls transport module.
+RPC: Registered tcp NFSv4.1 backchannel transport module.
+pci 0000:00:0a.2: enabling device (0000 -> 0001)
+PCI: CLS 0 bytes, default 32
+NET: Registered PF_INET6 protocol family
+Segment Routing with IPv6
+In-situ OAM (IOAM) with IPv6
+Trying to unpack rootfs image as initramfs...
+Initialise system trusted keyrings
+workingset: timestamp_bits=62 (anon: 57) max_order=14 bucket_order=0 (anon: 0)
+Key type nfs_keyring registered
+Key type asymmetric registered
+Asymmetric key parser 'x509' registered
+Block layer SCSI generic (bsg) driver version 0.4 loaded (major 251)
+io scheduler mq-deadline registered
+io scheduler kyber registered
+cirrusfb 0000:00:12.0: enabling device (0000 -> 0002)
+cirrusfb 0000:00:12.0: Cirrus Logic chipset on PCI bus, RAM (4096 kB) at 0x10000000
+Console: switching to mono frame buffer device 80x30
+Serial: 8250/16550 driver, 4 ports, IRQ sharing disabled
+printk: console [ttyS0] disabled
+serial8250.0: ttyS0 I/O:0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+serial8250.0: ttyS0 extra baud rates supported: 230400, 460800
+serial8250.0: ttyS0 extra baud rates supported: 230400, 460800
+printk: console [ttyS0] enabled
+printk: console [ttyS0] enabled
+printk: legacy bootconsole [uart8250] disabled
+printk: legacy bootconsole [uart8250] disabled
+serial8250.0: ttyS1 I/O:0x2f8 (irq = 3, base_baud = 115200) is a 16550A
+serial8250.0: ttyS1 extra baud rates supported: 230400, 460800
+serial8250.0: ttyS2 MMIO32:0x000000001f000900 (irq = 20, base_baud = 230400) is a 16550A
+brd: module loaded
+ata_piix 0000:00:0a.1: enabling device (0000 -> 0001)
+scsi host0: ata_piix
+scsi host1: ata_piix
+ata1: PATA max UDMA/33 cmd 0x1f0 ctl 0x3f6 bmdma 0x1080 irq 14 lpm-pol 0
+ata2: PATA max UDMA/33 cmd 0x170 ctl 0x376 bmdma 0x1088 irq 15 lpm-pol 0
+pcnet32 0000:00:0b.0: enabling device (0000 -> 0003)
+pcnet32: PCnet/PCI II 79C970A at 0x1060, 52:54:00:12:34:56 assigned IRQ 10
+pcnet32: eth0: registered as PCnet/PCI II 79C970A
+pcnet32: 1 cards_found
+serio: i8042 KBD port at 0x60,0x64 irq 1
+serio: i8042 AUX port at 0x60,0x64 irq 12
+mousedev: PS/2 mouse device common for all mice
+rtc_cmos 70.rtc: registered as rtc0
+rtc_cmos 70.rtc: setting system clock to 2026-12-29T19:24:27 UTC (1798572267)
+rtc_cmos 70.rtc: alarms up to one day, 242 bytes nvram
+NET: Registered PF_PACKET protocol family
+PFKEY is deprecated and scheduled to be removed in 2027, please contact the netdev mailing list
+NET: Registered PF_KEY protocol family
+Loading compiled-in X.509 certificates
+clk: Disabling unused clocks
+input: AT Raw Set 2 keyboard as /devices/platform/i8042/serio0/input/input0
+ata2: found unknown device (class 0)
+ata2.00: ATAPI: QEMU DVD-ROM, 2.5+, max UDMA/100
+scsi 1:0:0:0: CD-ROM            QEMU     QEMU DVD-ROM     2.5+ PQ: 0 ANSI: 5
+sr 1:0:0:0: [sr0] scsi3-mmc drive: 4x/4x cd/rw xa/form2 tray
+cdrom: Uniform CD-ROM driver Revision: 3.20
+Freeing unused kernel image (initmem) memory: 576K
+This architecture does not have kernel memory protection.
+Run /init as init process
+[mount=0x00000000]
+TAILCALL-START
+[set_jit=0 fd=0x00000003 w=0x00000001]
+INT setup mfd=0x00000003 tfd=0x00000004 tjit=0x00000000 upd=0x00000000
+INT M1     jited=0x00000000 run=0x00000000 retval=0x000000b1
+INT M2     jited=0x00000000 run=0x00000000 retval=0x000000cc
+INT M2ctl  jited=0x00000000 run=0x00000000 retval=0x000000cc
+INT M3OOB  jited=0x00000000 run=0x00000000 retval=0x000000cc
+INT M3ctl  jited=0x00000000 run=0x00000000 retval=0x000000cc
+INT CHAIN bad=0x00000000 jited=0x00000000 run=0x00000000 depth=0x00000021
+[set_jit=1 fd=0x00000003 w=0x00000001]
+JIT setup mfd=0x00000003 tfd=0x00000004 tjit=0x00000001 upd=0x00000000
+JIT M1     jited=0x00000001 run=0x00000000 retval=0x000000b1
+JIT M2     jited=0x00000001 run=0x00000000 retval=0x000000cc
+JIT M2ctl  jited=0x00000001 run=0x00000000 retval=0x000000cc
+JIT M3OOB  jited=0x00000001 run=0x00000000 retval=0x000000cc
+JIT M3ctl  jited=0x00000001 run=0x00000000 retval=0x000000cc
+JIT CHAIN bad=0x00000000 jited=0x00000001 run=0x00000000 depth=0x00000021
+TAILCALL-DONE
+input: ImExPS/2 Generic Explorer Mouse as /devices/platform/i8042/serio1/input/input2
+reboot: Power down

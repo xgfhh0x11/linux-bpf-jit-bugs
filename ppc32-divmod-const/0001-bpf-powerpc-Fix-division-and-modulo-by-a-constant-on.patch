@@ -1,0 +1,134 @@
+From ab7b08ec215e50bec1df15fdc17a4f2e32ad89ce Mon Sep 17 00:00:00 2001
+From: Utku Erol <utkuerol71@gmail.com>
+Date: Tue, 29 Dec 2026 23:34:53 +0300
+Subject: [PATCH bpf 1/3] bpf, powerpc: Fix division and modulo by a constant on
+ PPC32
+
+BPF_ALU64 | BPF_DIV | BPF_K by a power of two always shifts the high word
+with srawi, and negates the dividend for a negative immediate. That is
+neither of the two divisions BPF defines:
+
+ - The unsigned division (off == 0) needs a logical shift, and a negative
+   immediate is a divisor close to 2^64.
+ - The signed division (off == 1) must round towards zero, not down.
+
+For the unsigned division of a value loaded from a map:
+
+  r6 = 0x37486f8a0000000f; r6 /= -128
+    verifier: 0 or 1               JIT: 0xff916f20ebffffff
+  r6 = 0xffff800000007fff; r6 /= 0x40000000
+    verifier: 0 to 0x3ffffffff     JIT: 0xfffffffffffe0000
+
+So the result can leave the range the verifier computed, and a dependent
+access can be out of bounds. This was not demonstrated with an
+out-of-bounds access yet.
+
+BPF_ALU64 | BPF_MOD | BPF_K has the same problem with a negative immediate
+when unsigned, and the 32-bit signed division by a power of two also
+rounds down.
+
+Use a logical shift for the unsigned division, and add the rounding bias
+for the signed ones. Leave the unsigned 64-bit operations with a negative
+immediate to the interpreter, like the other 64-bit divisions which the
+JIT does not support. Do not use a shift for a 32-bit signed division by
+INT_MIN.
+
+Found using my test setup and fixed with AI assistance (Claude).
+Tested by comparing the JIT with the interpreter under qemu-system-ppc
+(mac99) with BPF_JIT_ALWAYS_ON=n: 2405 test cases for these operations gave
+a different result before, and none after, in each of three boots.
+
+Fixes: 51c66ad849a7 ("powerpc/bpf: Implement extended BPF on PPC32")
+Fixes: 8ecf3c1dab1c ("powerpc/bpf/32: Fix failing test_bpf tests")
+Cc: stable@vger.kernel.org
+Signed-off-by: Utku Erol <utkuerol71@gmail.com>
+---
+ arch/powerpc/net/bpf_jit_comp32.c | 46 ++++++++++++++++++++++---------
+ 1 file changed, 33 insertions(+), 13 deletions(-)
+
+diff --git a/arch/powerpc/net/bpf_jit_comp32.c b/arch/powerpc/net/bpf_jit_comp32.c
+index b27e418b3b82..f83787234474 100644
+--- a/arch/powerpc/net/bpf_jit_comp32.c
++++ b/arch/powerpc/net/bpf_jit_comp32.c
+@@ -501,11 +501,13 @@ int bpf_jit_build_body(struct bpf_prog *fp, u32 *image, u32 *fimage, struct code
+ 				return -EINVAL;
+ 			if (imm == 1) {
+ 				EMIT(PPC_RAW_MR(dst_reg, src2_reg));
+-			} else if (is_power_of_2((u32)imm)) {
+-				if (off)
++			} else if (is_power_of_2((u32)imm) && !(off && imm < 0)) {
++				if (off) {
+ 					EMIT(PPC_RAW_SRAWI(dst_reg, src2_reg, ilog2(imm)));
+-				else
+-					EMIT(PPC_RAW_SRWI(dst_reg, src2_reg, ilog2(imm)));
++					EMIT(PPC_RAW_ADDZE(dst_reg, dst_reg));
++				} else {
++					EMIT(PPC_RAW_SRWI(dst_reg, src2_reg, ilog2((u32)imm)));
++				}
+ 			} else {
+ 				PPC_LI32(_R0, imm);
+ 				if (off)
+@@ -542,9 +544,12 @@ int bpf_jit_build_body(struct bpf_prog *fp, u32 *image, u32 *fimage, struct code
+ 		case BPF_ALU64 | BPF_MOD | BPF_K: /* dst %= imm */
+ 			if (!imm)
+ 				return -EINVAL;
++			/* Unsigned: a negative imm is a divisor close to 2^64 */
++			if (!off && imm < 0)
++				return -EOPNOTSUPP;
+ 			if (imm < 0)
+ 				imm = -imm;
+-			if (!is_power_of_2(imm))
++			if (!is_power_of_2((u32)imm))
+ 				return -EOPNOTSUPP;
+ 			if (imm == 1) {
+ 				EMIT(PPC_RAW_LI(dst_reg, 0));
+@@ -565,23 +570,38 @@ int bpf_jit_build_body(struct bpf_prog *fp, u32 *image, u32 *fimage, struct code
+ 		case BPF_ALU64 | BPF_DIV | BPF_K: /* dst /= imm */
+ 			if (!imm)
+ 				return -EINVAL;
+-			if (!is_power_of_2(abs(imm)))
++			/* Unsigned: a negative imm is a divisor close to 2^64 */
++			if (!off && imm < 0)
++				return -EOPNOTSUPP;
++			if (!is_power_of_2((u32)abs(imm)))
+ 				return -EOPNOTSUPP;
+ 
+-			if (imm < 0) {
+-				EMIT(PPC_RAW_SUBFIC(dst_reg, src2_reg, 0));
+-				EMIT(PPC_RAW_SUBFZE(dst_reg_h, src2_reg_h));
+-				imm = -imm;
+-				src2_reg = dst_reg;
+-			}
+ 			if (imm == 1) {
+ 				EMIT(PPC_RAW_MR(dst_reg, src2_reg));
+ 				EMIT(PPC_RAW_MR(dst_reg_h, src2_reg_h));
++			} else if (imm == -1) {
++				EMIT(PPC_RAW_SUBFIC(dst_reg, src2_reg, 0));
++				EMIT(PPC_RAW_SUBFZE(dst_reg_h, src2_reg_h));
++			} else if (off) {
++				int shift = ilog2((u32)abs(imm));
++
++				/* Add 2^shift - 1 to a negative dividend to round to zero */
++				EMIT(PPC_RAW_SRAWI(_R0, src2_reg_h, 31));
++				EMIT(PPC_RAW_SRWI(_R0, _R0, 32 - shift));
++				EMIT(PPC_RAW_ADDC(dst_reg, src2_reg, _R0));
++				EMIT(PPC_RAW_ADDZE(dst_reg_h, src2_reg_h));
++				EMIT(PPC_RAW_SRWI(dst_reg, dst_reg, shift));
++				EMIT(PPC_RAW_RLWIMI(dst_reg, dst_reg_h, 32 - shift, 0, shift - 1));
++				EMIT(PPC_RAW_SRAWI(dst_reg_h, dst_reg_h, shift));
++				if (imm < 0) {
++					EMIT(PPC_RAW_SUBFIC(dst_reg, dst_reg, 0));
++					EMIT(PPC_RAW_SUBFZE(dst_reg_h, dst_reg_h));
++				}
+ 			} else {
+ 				imm = ilog2(imm);
+ 				EMIT(PPC_RAW_RLWINM(dst_reg, src2_reg, 32 - imm, imm, 31));
+ 				EMIT(PPC_RAW_RLWIMI(dst_reg, src2_reg_h, 32 - imm, 0, imm - 1));
+-				EMIT(PPC_RAW_SRAWI(dst_reg_h, src2_reg_h, imm));
++				EMIT(PPC_RAW_SRWI(dst_reg_h, src2_reg_h, imm));
+ 			}
+ 			break;
+ 		case BPF_ALU | BPF_NEG: /* (u32) dst = -dst */
+-- 
+2.34.1
+

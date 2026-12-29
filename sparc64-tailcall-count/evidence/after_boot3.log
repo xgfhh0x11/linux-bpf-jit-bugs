@@ -1,0 +1,283 @@
+OpenBIOS for Sparc64
+Configuration device id QEMU version 1 machine id 0
+kernel phys 404000 virt 40004000 size 0x17d7850
+initrd phys 1bd8000 virt 40c00000 size 0xc34
+kernel cmdline console=ttyS0 panic=1 rdinit=/init
+CPUs: 1 x SUNW,UltraSPARC-IIi
+UUID: 00000000-0000-0000-0000-000000000000
+Welcome to OpenBIOS v1.1 built on Jun 29 2026 07:59
+  Type 'help' for detailed information
+[sparc64] Kernel already loaded
+
+[    0.000391] PROMLIB: Sun IEEE Boot Prom 'OBP 3.10.24 1999/01/01 01:01'
+[    0.001142] PROMLIB: Root node compatible: sun4u
+[    0.001540] Linux version 7.4.0+ (root@build) (sparc64-linux-gnu-gcc (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38) #1 SMP Tue Dec 29 22:48:41 +03 2026
+[    0.004344] printk: legacy bootconsole [earlyprom0] enabled
+[    0.006595] ARCH: SUN4U
+[    0.008128] Ethernet address: 52:54:00:12:34:56
+[    0.010182] MM: PAGE_OFFSET is 0xfffff80000000000 (max_phys_bits == 40)
+[    0.010583] MM: VMALLOC [0x0000000100000000 --> 0x0000060000000000]
+[    0.010844] MM: VMEMMAP [0x0000060000000000 --> 0x00000c0000000000]
+[    0.019812] Kernel: Using 6 locked TLB entries for main kernel image.
+[    0.020275] Remapping the kernel... 
+[    0.025237] done.
+[    0.488601] OF stdout device is: /pci@1fe,0/pci@1,1/ebus@1/su
+[    0.488905] PROM: Built device tree with 60290 bytes of memory.
+[    0.490096] Top of RAM: 0x1fe80000, Total RAM: 0x1fe80000
+[    0.490388] Memory hole size: 0MB
+[    0.490788] NODE_DATA(0) allocated [mem 0x1fe61840-0x1fe62eff]
+[    0.491703] Allocated 16384 bytes for kernel page tables.
+[    0.492151] Booting Linux...
+[    0.492471] CPU CAPS: [flush,stbar,swap,muldiv,v9,mul32,div32,v8plus]
+[    0.493111] CPU CAPS: [vis]
+[    0.494425] Zone ranges:
+[    0.494691]   Normal   [mem 0x0000000000000000-0x000000001fe7ffff]
+[    0.495021] Movable zone start for each node
+[    0.495286] Early memory node ranges
+[    0.495535]   node   0: [mem 0x0000000000000000-0x000000001fe7ffff]
+[    0.495901] Initmem setup node 0 [mem 0x0000000000000000-0x000000001fe7ffff]
+[    0.496600] Initmem setup node 1 as memoryless
+[    0.496926] Initmem setup node 2 as memoryless
+[    0.497239] Initmem setup node 3 as memoryless
+[    0.497620] Initmem setup node 4 as memoryless
+[    0.498038] Initmem setup node 5 as memoryless
+[    0.498654] Initmem setup node 6 as memoryless
+[    0.498974] Initmem setup node 7 as memoryless
+[    0.499326] Initmem setup node 8 as memoryless
+[    0.499628] Initmem setup node 9 as memoryless
+[    0.499938] Initmem setup node 10 as memoryless
+[    0.500262] Initmem setup node 11 as memoryless
+[    0.500572] Initmem setup node 12 as memoryless
+[    0.500900] Initmem setup node 13 as memoryless
+[    0.501207] Initmem setup node 14 as memoryless
+[    0.501533] Initmem setup node 15 as memoryless
+[    0.501918] Initmem setup node 16 as memoryless
+[    0.502240] Initmem setup node 17 as memoryless
+[    0.502561] Initmem setup node 18 as memoryless
+[    0.502885] Initmem setup node 19 as memoryless
+[    0.503192] Initmem setup node 20 as memoryless
+[    0.503557] Initmem setup node 21 as memoryless
+[    0.503875] Initmem setup node 22 as memoryless
+[    0.504190] Initmem setup node 23 as memoryless
+[    0.504501] Initmem setup node 24 as memoryless
+[    0.504817] Initmem setup node 25 as memoryless
+[    0.505137] Initmem setup node 26 as memoryless
+[    0.505467] Initmem setup node 27 as memoryless
+[    0.505778] Initmem setup node 28 as memoryless
+[    0.506091] Initmem setup node 29 as memoryless
+[    0.506405] Initmem setup node 30 as memoryless
+[    0.507420] Initmem setup node 31 as memoryless
+[    0.514692] On node 0, zone Normal: 65728 pages in unavailable ranges
+[    0.517816] percpu: Embedded 14 pages/cpu s84696 r0 d29992 u4194304
+[    0.520411] Kernel command line: console=ttyS0 panic=1 rdinit=/init
+[    0.522061] printk: log buffer data + meta data: 262144 + 917504 = 1179648 bytes
+[    0.522592] Dentry cache hash table entries: 65536 (order: 6, 524288 bytes, linear)
+[    0.523013] Inode-cache hash table entries: 32768 (order: 5, 262144 bytes, linear)
+[    0.523348] Sorting __ex_table...
+[    0.525039] Fallback order for Node 0: 0 
+[    0.525352] Fallback order for Node 1: 0 
+[    0.525410] Fallback order for Node 2: 0 
+[    0.525419] Fallback order for Node 3: 0 
+[    0.525425] Fallback order for Node 4: 0 
+[    0.525432] Fallback order for Node 5: 0 
+[    0.525438] Fallback order for Node 6: 0 
+[    0.525445] Fallback order for Node 7: 0 
+[    0.525451] Fallback order for Node 8: 0 
+[    0.525457] Fallback order for Node 9: 0 
+[    0.525463] Fallback order for Node 10: 0 
+[    0.525471] Fallback order for Node 11: 0 
+[    0.525478] Fallback order for Node 12: 0 
+[    0.525484] Fallback order for Node 13: 0 
+[    0.525491] Fallback order for Node 14: 0 
+[    0.525497] Fallback order for Node 15: 0 
+[    0.525504] Fallback order for Node 16: 0 
+[    0.525510] Fallback order for Node 17: 0 
+[    0.525516] Fallback order for Node 18: 0 
+[    0.525523] Fallback order for Node 19: 0 
+[    0.525529] Fallback order for Node 20: 0 
+[    0.525535] Fallback order for Node 21: 0 
+[    0.525542] Fallback order for Node 22: 0 
+[    0.525548] Fallback order for Node 23: 0 
+[    0.525554] Fallback order for Node 24: 0 
+[    0.525561] Fallback order for Node 25: 0 
+[    0.525567] Fallback order for Node 26: 0 
+[    0.525573] Fallback order for Node 27: 0 
+[    0.525580] Fallback order for Node 28: 0 
+[    0.525586] Fallback order for Node 29: 0 
+[    0.525592] Fallback order for Node 30: 0 
+[    0.525599] Fallback order for Node 31: 0 
+[    0.525739] Built 1 zonelists, mobility grouping on.  Total pages: 65344
+[    0.533099] Policy zone: Normal
+[    0.533486] mem auto-init: stack:off, heap alloc:off, heap free:off
+[    0.540477] SLUB: HWalign=32, Order=0-3, MinObjects=0, CPUs=1, Nodes=32
+[    0.548667] rcu: Hierarchical RCU implementation.
+[    0.548940] rcu: 	RCU event tracing is enabled.
+[    0.549203] rcu: 	RCU restricting CPUs from NR_CPUS=4096 to nr_cpu_ids=1.
+[    0.549625] rcu: RCU calculated value of scheduler-enlistment delay is 10 jiffies.
+[    0.549932] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=1
+[    0.566439] NR_IRQS: 2048, nr_irqs: 2048, preallocated irqs: 1
+[    0.567601] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.568300] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604462750000 ns
+[    0.569227] clocksource: tick: mask: 0xffffffffffffffff max_cycles: 0x171024e7e0, max_idle_ns: 440795205315 ns
+[    0.569530] clocksource: mult[a000000] shift[24]
+[    0.569841] clockevent: mult[1999999a] shift[32]
+[    0.573000] Console: colour dummy device 80x25
+[    0.726707] Calibrating delay using timer specific routine.. 207.99 BogoMIPS (lpj=1039991)
+[    0.727157] pid_max: default: 32768 minimum: 301
+[    0.730769] Mount-cache hash table entries: 1024 (order: 0, 8192 bytes, linear)
+[    0.731072] Mountpoint-cache hash table entries: 1024 (order: 0, 8192 bytes, linear)
+[    0.736809] VFS: Finished mounting rootfs on nullfs
+[    0.769785] rcu: Hierarchical SRCU implementation.
+[    0.773499] rcu: 	Max phase no-delay instances is 1000.
+[    0.777684] smp: Bringing up secondary CPUs ...
+[    0.779648] smp: Brought up 1 node, 1 CPU
+[    0.786984] Memory: 485544K/522752K available (11200K kernel code, 8086K rwdata, 2544K rodata, 552K init, 1974K bss, 34032K reserved, 0K cma-reserved)
+[    0.798571] devtmpfs: initialized
+[    0.804769] Performance events: No support for PMU type 'ultra12'
+[    0.806968] posixtimers hash table entries: 512 (order: 0, 8192 bytes, linear)
+[    0.807520] futex hash table entries: 8 (512 bytes on 32 NUMA nodes, total 16 KiB, linear).
+[    0.809308] xor: automatically using best checksumming function   VIS       
+[    0.815073] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    0.829585] pci@1f,0: PCI IO [io  0x1fe02000000-0x1fe02ffffff] offset 1fe02000000
+[    0.830621] pci@1f,0: PCI MEM [mem 0x1ff00000000-0x1ffefffffff] offset 1ff00000000
+[    0.832199] pci@1f,0: SABRE PCI Bus Module ver[0:0]
+[    0.832507] PCI: Scanning PBM /pci@1f,0
+[    0.835313] sabre ffe2e430: PCI host bridge to bus 0000:00
+[    0.835955] pci_bus 0000:00: Unknown NUMA node; performance will be reduced
+[    0.836542] pci_bus 0000:00: root bus resource [io  0x1fe02000000-0x1fe02ffffff] (bus address [0x0000-0xffffff])
+[    0.836860] pci_bus 0000:00: root bus resource [mem 0x1ff00000000-0x1ffefffffff] (bus address [0x00000000-0xefffffff])
+[    0.837289] pci_bus 0000:00: root bus resource [bus 00-02]
+[    0.838428] pci 0000:00:01.1: [108e:5000] type 01 class 0x060400
+[    0.841037] pci_bus 0000:01: extended config space not accessible
+[    0.841981] pci 0000:01:01.0: [108e:1000] type 00 class 0x068000
+[    0.842333] pci 0000:01:01.0: reg 0x10: [mem 0x1ff20000000-0x1ff20ffffff]
+[    0.842614] pci 0000:01:01.0: reg 0x14: [io  0x1fe02000000-0x1fe02007fff]
+[    0.843525] pci 0000:01:01.1: [108e:1001] type 00 class 0x020000
+[    0.843794] pci 0000:01:01.1: reg 0x10: [mem 0x1ff21000000-0x1ff21007fff]
+[    0.844556] pci 0000:01:02.0: [1234:1111] type 00 class 0x030000
+[    0.844840] pci 0000:01:02.0: reg 0x10: [mem 0x1ff22000000-0x1ff22ffffff pref]
+[    0.845136] pci 0000:01:02.0: reg 0x18: [mem 0x1ff23000000-0x1ff23000fff]
+[    0.845843] pci 0000:01:03.0: [1095:0646] type 00 class 0x01018f
+[    0.846137] pci 0000:01:03.0: reg 0x10: [io  0x1fe02008000-0x1fe02008007]
+[    0.846433] pci 0000:01:03.0: reg 0x14: [io  0x1fe02008080-0x1fe02008083]
+[    0.846687] pci 0000:01:03.0: reg 0x18: [io  0x1fe02008100-0x1fe02008107]
+[    0.846950] pci 0000:01:03.0: reg 0x1c: [io  0x1fe02008180-0x1fe02008183]
+[    0.847214] pci 0000:01:03.0: reg 0x20: [io  0x1fe02008200-0x1fe0200820f]
+[    0.847919] pci 0000:00:01.0: [108e:5000] type 01 class 0x060400
+[    0.849102] pci_bus 0000:02: extended config space not accessible
+[    0.849948] pci 0000:01:02.0: can't claim VGA legacy [mem 0x1ff000a0000-0x1ff000bffff]: no compatible bridge window
+[    0.863532] HugeTLB: registered 64.0 KiB page size, pre-allocated 0 pages
+[    0.863983] HugeTLB: registered 8.00 MiB page size, pre-allocated 0 pages
+[    0.864241] HugeTLB: registered 256 MiB page size, pre-allocated 0 pages
+[    0.864488] HugeTLB: registered 2.00 GiB page size, pre-allocated 0 pages
+[    0.873639] raid6: using intx1 recovery algorithm
+[    0.875508] SCSI subsystem initialized
+[    0.877031] usbcore: registered new interface driver usbfs
+[    0.877450] usbcore: registered new interface driver hub
+[    0.877852] usbcore: registered new device driver usb
+[    0.878394] pps_core: LinuxPPS API ver. 1 registered
+[    0.878651] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    0.878954] PTP clock support registered
+[    0.883287] Advanced Linux Sound Architecture Driver Initialized.
+[    0.904550] pci 0000:01:02.0: vgaarb: setting as boot VGA device
+[    0.904941] pci 0000:01:02.0: vgaarb: bridge control possible
+[    0.905221] pci 0000:01:02.0: vgaarb: VGA device added: decodes=io+mem,owns=none,locks=none
+[    0.905634] vgaarb: loaded
+[    0.906632] /pci@1f,0/pci@1,1/ebus@1/eeprom@14,2000: Mostek regs at 0x1fe02002000
+[    0.914974] clocksource: Switched to clocksource tick
+[    0.948855] NET: Registered PF_INET protocol family
+[    0.950170] IP idents hash table entries: 8192 (order: 3, 65536 bytes, linear)
+[    0.954666] tcp_listen_portaddr_hash hash table entries: 512 (order: 0, 8192 bytes, linear)
+[    0.965235] TCP established hash table entries: 4096 (order: 2, 32768 bytes, linear)
+[    0.965644] TCP bind hash table entries: 4096 (order: 4, 131072 bytes, linear)
+[    0.966000] TCP: Hash tables configured (established 4096 bind 4096)
+[    0.966780] UDP hash table entries: 256 (order: 1, 16384 bytes, linear)
+[    0.968105] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    0.968773] PCI: CLS 0 bytes, default 64
+[    0.969198] NET: Registered PF_INET6 protocol family
+[    0.979535] Segment Routing with IPv6
+[    0.979958] In-situ OAM (IOAM) with IPv6
+[    0.980984] power: Control reg at 1fe02007240
+[    0.986335] Unpacking initramfs...
+[    1.007789] workingset: timestamp_bits=57 (anon: 52) max_order=16 bucket_order=0 (anon: 0)
+[    1.011302] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 251)
+[    1.011684] io scheduler mq-deadline registered
+[    1.011959] io scheduler kyber registered
+[    1.020427] raid6: int64x1  gen()  3296 MB/s
+[    1.027323] raid6: int64x2  gen()  3980 MB/s
+[    1.037165] raid6: int64x4  gen()  2740 MB/s
+[    1.054526] raid6: int64x8  gen()  1534 MB/s
+[    1.055264] raid6: using algorithm int64x2 gen() 3980 MB/s
+[    1.061494] raid6: .... xor() 2197 MB/s, rmw enabled
+[    1.066959] ffe30af8: ttyS0 MMIO:0x000001fe020003f8 (irq = 5, base_baud = 115387) is a 16550A
+[    1.067574] Console: ttyS0 (SU)
+[    1.068656] printk: legacy console [ttyS0] enabled
+[    1.068656] printk: legacy console [ttyS0] enabled
+[    1.069243] printk: legacy bootconsole [earlyprom0] disabled
+[    1.069243] printk: legacy bootconsole [earlyprom0] disabled
+[    1.085530] loop: module loaded
+[    1.113763] scsi host0: pata_cmd64x
+[    1.114923] scsi host1: pata_cmd64x
+[    1.115226] ata1: PATA max UDMA/33 cmd 0x1fe02008000 ctl 0x1fe02008080 bmdma 0x1fe02008200 irq 8 lpm-pol 0
+[    1.115465] ata2: PATA max UDMA/33 cmd 0x1fe02008100 ctl 0x1fe02008180 bmdma 0x1fe02008208 irq 8 lpm-pol 0
+[    1.120366] e1000: Intel(R) PRO/1000 Network Driver
+[    1.120498] e1000: Copyright (c) 1999-2006 Intel Corporation.
+[    1.120671] e1000e: Intel(R) PRO/1000 Network Driver
+[    1.120780] e1000e: Copyright(c) 1999 - 2015 Intel Corporation.
+[    1.123852] hme 0000:01:01.1 eth0: HAPPY MEAL (PCI/CheerIO) 10/100BaseT Ethernet 52:54:00:12:34:56
+[    1.124341] sunvnet: sunvnet 2.0 (February 3, 2017)
+[    1.124489] ldmvsw: ldmvsw 1.2 (March 4, 2017)
+[    1.124929] PPP generic driver version 2.4.2
+[    1.125523] PPP Deflate Compression module registered
+[    1.125652] PPP MPPE Compression module registered
+[    1.125771] NET: Registered PF_PPPOX protocol family
+[    1.126545] dax_attach: Unable to grab mdesc
+[    1.128476] aoe: AoE v85 initialised.
+[    1.129779] usbcore: registered new interface driver usb-storage
+[    1.133496] rtc-m48t59 rtc-m48t59.0: registered as rtc0
+[    1.134079] rtc-m48t59 rtc-m48t59.0: setting system clock to 2026-12-29T19:49:20 UTC (1798573760)
+[    1.136527] device-mapper: ioctl: 4.50.0-ioctl (2025-04-28) initialised: dm-devel@lists.linux.dev
+[    1.137971] usbcore: registered new interface driver usbhid
+[    1.138105] usbhid: USB HID core driver
+[    3.671897] snd_mtpav snd_mtpav: Motu MidiTimePiece on parallel port irq: 7 ioport: 0x378
+[    3.672495] pktgen: Packet Generator for packet performance testing. Version: 2.75
+[    3.673259] ipip: IPv4 and MPLS over IPv4 tunneling driver
+[    3.675474] Initializing XFRM netlink socket
+[    3.675983] sit: IPv6, IPv4 and MPLS over IPv4 tunneling driver
+[    3.678032] NET: Registered PF_PACKET protocol family
+[    3.678172] PFKEY is deprecated and scheduled to be removed in 2027, please contact the netdev mailing list
+[    3.678405] NET: Registered PF_KEY protocol family
+[    3.678538] 8021q: 802.1Q VLAN Support v1.8
+[    3.696280] Demotion targets for Node 0: null
+[    3.699304] ALSA device list:
+[    3.699531]   #0: Dummy 1
+[    3.699610]   #1: Virtual MIDI Card 1
+[    3.699687]   #2: MTPAV on parallel port at 0x378
+[    3.826033] ata2: found unknown device (class 0)
+[    3.829221] ata2.00: ATAPI: QEMU DVD-ROM, 2.5+, max UDMA/100
+[    3.837843] scsi 1:0:0:0: CD-ROM            QEMU     QEMU DVD-ROM     2.5+ PQ: 0 ANSI: 5
+[    3.876666] sr 1:0:0:0: [sr0] scsi3-mmc drive: 4x/4x cd/rw xa/form2 tray
+[    3.915606] cdrom: Uniform CD-ROM driver Revision: 3.20
+[    3.938908] sr 1:0:0:0: Attached scsi generic sg0 type 5
+[    3.966220] This architecture does not have kernel memory protection.
+[    3.966763] Run /init as init process
+[mount=0x00000000]
+TAILCALL-START
+[set_jit=0 fd=0x00000003 w=0x00000001]
+INT setup mfd=0x00000003 tfd=0x00000004 tjit=0x00000000 upd=0x00000000
+INT M1     jited=0x00000000 run=0x00000000 retval=0x000000b1
+INT M2     jited=0x00000000 run=0x00000000 retval=0x000000cc
+INT M2ctl  jited=0x00000000 run=0x00000000 retval=0x000000cc
+INT M3OOB  jited=0x00000000 run=0x00000000 retval=0x000000cc
+INT M3ctl  jited=0x00000000 run=0x00000000 retval=0x000000cc
+INT CHAIN bad=0x00000000 jited=0x00000000 run=0x00000000 depth=0x00000021
+[set_jit=1 fd=0x00000003 w=0x00000001]
+JIT setup mfd=0x00000003 tfd=0x00000004 tjit=0x00000001 upd=0x00000000
+JIT M1     jited=0x00000001 run=0x00000000 retval=0x000000b1
+JIT M2     jited=0x00000001 run=0x00000000 retval=0x000000cc
+JIT M2ctl  jited=0x00000001 run=0x00000000 retval=0x000000cc
+JIT M3OOB  jited=0x00000001 run=0x00000000 retval=0x000000cc
+JIT M3ctl  jited=0x00000001 run=0x00000000 retval=0x000000cc
+JIT CHAIN bad=0x00000000 jited=0x00000001 run=0x00000000 depth=0x00000021
+TAILCALL-DONE
+[    4.131661] reboot: Power down

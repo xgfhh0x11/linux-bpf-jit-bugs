@@ -1,0 +1,107 @@
+From e7bce5b3010f20177c480ff784b81d6358bc514f Mon Sep 17 00:00:00 2001
+In-Reply-To: <20261229164755.1027983-1-utkuerol71@gmail.com>
+References: <20261229164755.1027983-1-utkuerol71@gmail.com>
+From: Utku Erol <utkuerol71@gmail.com>
+Date: Tue, 29 Dec 2026 19:11:12 +0300
+Subject: [PATCH bpf v3] bpf, x86_32: Mask the shift count for ALU64 shifts by
+ register
+
+The 32-bit x86 JIT implements a 64-bit shift by register (BPF_ALU64 |
+BPF_{LSH,RSH,ARSH} | BPF_X) with an shld/shrd plus a correction that is
+taken when the shift amount is >= 32.  The shld/shrd and the following
+shift only use the low bits of %cl, but the "cmp $32, %ecx" that selects
+the correction uses the full value in %ecx, which is loaded straight from
+the source register and is never masked.  The interpreter masks a 64-bit
+shift amount with 63.
+
+A shift amount of 64 or more therefore diverges: e.g. a left shift by 64
+wrongly takes the ">= 32" path and produces a shift by 32, where the
+interpreter leaves the value unchanged (64 & 63 == 0).
+
+The correction only needs to know whether the masked amount is >= 32,
+i.e. whether bit 5 of the amount is set (bit 5 is kept by the mask of
+63).  Test that bit with "test $32, %cl" instead of comparing the
+unmasked %ecx.  No extra masking instruction is then needed, because the
+shifts themselves already mask %cl to 5 bits in hardware, which matches
+the interpreter's mask for the low bits.
+
+Fixes: 03f5781be2c7 ("bpf, x86_32: add eBPF JIT compiler for ia32")
+Signed-off-by: Utku Erol <utkuerol71@gmail.com>
+---
+Changes in v3:
+ - Update the stale "if ecx >= 32" block comments in the three r64
+   shift helpers to "if (ecx & 63) >= 32", matching the test cl,32
+   selection (a count of 64 is >= 32 but, masked to 63, selects the
+   no-op path).  Comment only; no code change.  Spotted by the CI review.
+
+Changes in v2:
+ - Select the ">= 32" correction with "test $32, %cl" + je instead of
+   adding an "and $63, %ecx" before the shift sequence.  Bit 5 of the
+   shift amount, which the mask of 63 keeps, is exactly the ">= 32"
+   condition, so no extra masking instruction is needed.  Suggested by
+   a reviewer.
+
+ arch/x86/net/bpf_jit_comp32.c | 30 +++++++++++++++---------------
+ 1 file changed, 15 insertions(+), 15 deletions(-)
+
+diff --git a/arch/x86/net/bpf_jit_comp32.c b/arch/x86/net/bpf_jit_comp32.c
+index 852baf2e4db4..f99074f9b66e 100644
+--- a/arch/x86/net/bpf_jit_comp32.c
++++ b/arch/x86/net/bpf_jit_comp32.c
+@@ -756,12 +756,12 @@ static inline void emit_ia32_lsh_r64(const u8 dst[], const u8 src[],
+ 	/* shl dreg_lo,cl */
+ 	EMIT2(0xD3, add_1reg(0xE0, dreg_lo));
+ 
+-	/* if ecx >= 32, mov dreg_lo into dreg_hi and clear dreg_lo */
++	/* if (ecx & 63) >= 32, mov dreg_lo into dreg_hi and clear dreg_lo */
+ 
+-	/* cmp ecx,32 */
+-	EMIT3(0x83, add_1reg(0xF8, IA32_ECX), 32);
+-	/* skip the next two instructions (4 bytes) when < 32 */
+-	EMIT2(IA32_JB, 4);
++	/* test cl,32: bit 5 is set iff the masked count is >= 32 */
++	EMIT3(0xF6, add_1reg(0xC0, IA32_ECX), 32);
++	/* skip the next two instructions (4 bytes) when bit 5 is clear */
++	EMIT2(IA32_JE, 4);
+ 
+ 	/* mov dreg_hi,dreg_lo */
+ 	EMIT2(0x89, add_2reg(0xC0, dreg_hi, dreg_lo));
+@@ -809,12 +809,12 @@ static inline void emit_ia32_arsh_r64(const u8 dst[], const u8 src[],
+ 	/* sar dreg_hi,cl */
+ 	EMIT2(0xD3, add_1reg(0xF8, dreg_hi));
+ 
+-	/* if ecx >= 32, mov dreg_hi to dreg_lo and set/clear dreg_hi depending on sign */
++	/* if (ecx & 63) >= 32, mov dreg_hi to dreg_lo and set/clear dreg_hi depending on sign */
+ 
+-	/* cmp ecx,32 */
+-	EMIT3(0x83, add_1reg(0xF8, IA32_ECX), 32);
+-	/* skip the next two instructions (5 bytes) when < 32 */
+-	EMIT2(IA32_JB, 5);
++	/* test cl,32: bit 5 is set iff the masked count is >= 32 */
++	EMIT3(0xF6, add_1reg(0xC0, IA32_ECX), 32);
++	/* skip the next two instructions (5 bytes) when bit 5 is clear */
++	EMIT2(IA32_JE, 5);
+ 
+ 	/* mov dreg_lo,dreg_hi */
+ 	EMIT2(0x89, add_2reg(0xC0, dreg_lo, dreg_hi));
+@@ -862,12 +862,12 @@ static inline void emit_ia32_rsh_r64(const u8 dst[], const u8 src[], bool dstk,
+ 	/* shr dreg_hi,cl */
+ 	EMIT2(0xD3, add_1reg(0xE8, dreg_hi));
+ 
+-	/* if ecx >= 32, mov dreg_hi to dreg_lo and clear dreg_hi */
++	/* if (ecx & 63) >= 32, mov dreg_hi to dreg_lo and clear dreg_hi */
+ 
+-	/* cmp ecx,32 */
+-	EMIT3(0x83, add_1reg(0xF8, IA32_ECX), 32);
+-	/* skip the next two instructions (4 bytes) when < 32 */
+-	EMIT2(IA32_JB, 4);
++	/* test cl,32: bit 5 is set iff the masked count is >= 32 */
++	EMIT3(0xF6, add_1reg(0xC0, IA32_ECX), 32);
++	/* skip the next two instructions (4 bytes) when bit 5 is clear */
++	EMIT2(IA32_JE, 4);
+ 
+ 	/* mov dreg_lo,dreg_hi */
+ 	EMIT2(0x89, add_2reg(0xC0, dreg_lo, dreg_hi));
+-- 
+2.34.1
+

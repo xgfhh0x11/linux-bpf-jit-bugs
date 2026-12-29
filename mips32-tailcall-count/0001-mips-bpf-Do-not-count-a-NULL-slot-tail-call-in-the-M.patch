@@ -1,0 +1,106 @@
+From 52f73e7bc8f66f4f0c0505dd09f73675a582d7d3 Mon Sep 17 00:00:00 2001
+In-Reply-To: <20261229193312.1130089-1-utkuerol71@gmail.com>
+References: <20261229193312.1130089-1-utkuerol71@gmail.com>
+From: Utku Erol <utkuerol71@gmail.com>
+Date: Tue, 29 Dec 2026 22:41:34 +0300
+Subject: [PATCH bpf v2] mips, bpf: Do not count a NULL-slot tail call in the
+ MIPS32 JIT
+
+emit_tail_call() decrements the tail call counter and writes it back
+before it checks whether the target slot is populated, so a tail call to
+an empty slot still consumes one of MAX_TAIL_CALL_CNT.  The interpreter
+checks the limit first but only counts a tail call once the target
+program is known to be non-NULL (see commit 3733f4be2870 ("bpf: Do not
+increment tailcall count when prog is NULL")).
+
+As a result, after MAX_TAIL_CALL_CNT (33) tail calls to empty slots the
+JIT refuses a subsequent valid tail call that the interpreter still runs.
+After 32 of them both still run it.
+
+Keep the decremented counter in a register and write it back only once
+the target program is known to be non-NULL, so the counter matches the
+interpreter.  Load the program pointer into the other temporary so that
+the counter does not have to be read again.  The same problem was fixed
+in the s390 JIT in commit e4094d56c559 ("s390/bpf: Do not increment
+tailcall count when prog is NULL") and in the powerpc64 JIT in
+commit 521bd39d9d28 ("powerpc64/bpf: do not increment tailcall count
+when prog is NULL").
+
+Fixes: eb63cfcd2ee8 ("mips, bpf: Add eBPF JIT for 32-bit MIPS")
+Cc: stable@vger.kernel.org
+Signed-off-by: Utku Erol <utkuerol71@gmail.com>
+---
+Changes in v2:
+ - Keep the decremented counter in t2 and load prog into t1, instead of
+   reading the counter from the stack a second time on the taken path.
+   Suggested by the Sashiko review.
+
+Tested under QEMU (malta, 32-bit MIPS) with BPF_PROG_TEST_RUN, comparing
+the JIT against the interpreter:
+
+  1 empty-slot tail call:
+         interpreter 0xb1, JIT 0xb1
+  33 empty-slot tail calls, then a valid tail call:
+         interpreter 0xcc, unfixed JIT 0xb2, fixed JIT 0xcc
+  32 empty-slot tail calls, then a valid tail call:
+         interpreter 0xcc, JIT 0xcc
+
+A chain of 40 programs, each tail-calling the next, stops after 33 tail
+calls on both the interpreter and the fixed JIT, so the limit itself is
+unchanged.
+
+ arch/mips/net/bpf_jit_comp32.c | 18 +++++++++++++-----
+ 1 file changed, 13 insertions(+), 5 deletions(-)
+
+diff --git a/arch/mips/net/bpf_jit_comp32.c b/arch/mips/net/bpf_jit_comp32.c
+index 01f1fec7d9b7..5b1e275d2f43 100644
+--- a/arch/mips/net/bpf_jit_comp32.c
++++ b/arch/mips/net/bpf_jit_comp32.c
+@@ -1385,12 +1385,17 @@ static int emit_tail_call(struct jit_context *ctx)
+ 	emit(ctx, sltu, t1, ind, t1);            /* t1 = ind < t1            */
+ 	emit(ctx, beqz, t1, get_offset(ctx, 1)); /* PC += off(1) if t1 == 0  */
+ 						 /* (next insn delay slot)   */
+-	/* if (TCC-- <= 0) goto out */
++	/*
++	 * if (TCC-- <= 0) goto out
++	 *
++	 * Only t2 is decremented here.  It is stored back below, once the
++	 * target program is known to be non-NULL, so that a tail call to an
++	 * empty slot does not consume the counter (matching the interpreter).
++	 */
+ 	emit(ctx, lw, t2, ctx->stack_size, MIPS_R_SP);  /* t2 = *(SP + size) */
+ 	emit_load_delay(ctx);                     /* Load delay slot         */
+ 	emit(ctx, blez, t2, get_offset(ctx, 1));  /* PC += off(1) if t2 <= 0 */
+ 	emit(ctx, addiu, t2, t2, -1);             /* t2-- (delay slot)       */
+-	emit(ctx, sw, t2, ctx->stack_size, MIPS_R_SP);  /* *(SP + size) = t2 */
+ 
+ 	/* prog = ary->ptrs[ind] */
+ 	off = offsetof(struct bpf_array, ptrs);
+@@ -1398,18 +1403,21 @@ static int emit_tail_call(struct jit_context *ctx)
+ 		return -1;
+ 	emit(ctx, sll, t1, ind, 2);               /* t1 = ind << 2           */
+ 	emit(ctx, addu, t1, t1, ary);             /* t1 += ary               */
+-	emit(ctx, lw, t2, off, t1);               /* t2 = *(t1 + off)        */
++	emit(ctx, lw, t1, off, t1);               /* t1 = *(t1 + off)        */
+ 	emit_load_delay(ctx);                     /* Load delay slot         */
+ 
+ 	/* if (prog == 0) goto out */
+-	emit(ctx, beqz, t2, get_offset(ctx, 1));  /* PC += off(1) if t2 == 0 */
++	emit(ctx, beqz, t1, get_offset(ctx, 1));  /* PC += off(1) if t1 == 0 */
+ 	emit(ctx, nop);                           /* Delay slot              */
+ 
++	/* The tail call will be taken, so commit the decremented counter. */
++	emit(ctx, sw, t2, ctx->stack_size, MIPS_R_SP);  /* *(SP + size) = t2 */
++
+ 	/* func = prog->bpf_func + 8 (prologue skip offset) */
+ 	off = offsetof(struct bpf_prog, bpf_func);
+ 	if (off > 0x7fff)
+ 		return -1;
+-	emit(ctx, lw, t1, off, t2);                /* t1 = *(t2 + off)       */
++	emit(ctx, lw, t1, off, t1);                /* t1 = *(t1 + off)       */
+ 	emit_load_delay(ctx);                      /* Load delay slot        */
+ 	emit(ctx, addiu, t1, t1, JIT_TCALL_SKIP);  /* t1 += skip (8 or 12)   */
+ 
+-- 
+2.34.1
+

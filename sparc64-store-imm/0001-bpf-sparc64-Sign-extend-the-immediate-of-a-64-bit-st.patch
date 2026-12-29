@@ -1,0 +1,40 @@
+From ded3edfe29ad47dcc981c3cbd92e8575d77de21f Mon Sep 17 00:00:00 2001
+From: Utku Erol <utkuerol71@gmail.com>
+Date: Tue, 29 Dec 2026 23:34:53 +0300
+Subject: [PATCH bpf 1/2] bpf, sparc64: Sign extend the immediate of a 64-bit store
+
+BPF_ST | BPF_MEM | BPF_DW stores its immediate sign extended to 64 bits.
+The JIT loads it with emit_loadimm(), which zero extends any constant that
+does not fit into 13 bits. Storing 0x80000001 writes 0x0000000080000001
+instead of 0xffffffff80000001.
+
+Use emit_loadimm_sext(). The narrower stores ignore the high word.
+
+Found using my test setup and fixed with AI assistance (Claude).
+Tested by comparing the JIT with the interpreter under qemu-system-sparc64
+(sun4u) with BPF_JIT_ALWAYS_ON=n: 90 test cases gave a different result
+than the interpreter before, and none after.
+
+Fixes: 7a12b5031c6b ("sparc64: Add eBPF JIT.")
+Cc: stable@vger.kernel.org
+Signed-off-by: Utku Erol <utkuerol71@gmail.com>
+---
+ arch/sparc/net/bpf_jit_comp_64.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/arch/sparc/net/bpf_jit_comp_64.c b/arch/sparc/net/bpf_jit_comp_64.c
+index a2172100dba1..c8760ab98fcc 100644
+--- a/arch/sparc/net/bpf_jit_comp_64.c
++++ b/arch/sparc/net/bpf_jit_comp_64.c
+@@ -1308,7 +1308,7 @@ static int build_insn(const struct bpf_insn *insn, struct jit_ctx *ctx)
+ 			ctx->saw_frame_pointer = true;
+ 
+ 		ctx->tmp_2_used = true;
+-		emit_loadimm(imm, tmp2, ctx);
++		emit_loadimm_sext(imm, tmp2, ctx);
+ 
+ 		switch (BPF_SIZE(code)) {
+ 		case BPF_W:
+-- 
+2.34.1
+
