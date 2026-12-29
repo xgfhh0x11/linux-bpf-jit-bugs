@@ -1,0 +1,40 @@
+after base=204d9a62039b file_blob=72bf82fa9ab104be272e0b2666687e4ff609fd79 zImage_sha256=48e648fe3e7af6435bb4a53d3018310e124ba0a2fe843261f09438d26188a9e1
+=== boot1 qemu_exit=0
+BATT64-START N=0x00002f76
+[   25.664155] random: crng init done
+LOADRUN_ERR interp=0x00000000 jit=0x00000000
+JITED interp=0x00000000 jit=0x00002f76
+OP 0x0000006f mismatch=0x00000000
+OP 0x0000007f mismatch=0x00000000
+OP 0x000000cf mismatch=0x00000000
+OP 0x0000006c mismatch=0x00000000
+OP 0x0000007c mismatch=0x00000000
+OP 0x000000cc mismatch=0x00000000
+BATT64-DONE
+[   44.782753] reboot: Power down
+=== boot2 qemu_exit=0
+BATT64-START N=0x00002f76
+[   25.587311] random: crng init done
+LOADRUN_ERR interp=0x00000000 jit=0x00000000
+JITED interp=0x00000000 jit=0x00002f76
+OP 0x0000006f mismatch=0x00000000
+OP 0x0000007f mismatch=0x00000000
+OP 0x000000cf mismatch=0x00000000
+OP 0x0000006c mismatch=0x00000000
+OP 0x0000007c mismatch=0x00000000
+OP 0x000000cc mismatch=0x00000000
+BATT64-DONE
+[   45.968066] reboot: Power down
+=== boot3 qemu_exit=0
+BATT64-START N=0x00002f76
+[   25.724034] random: crng init done
+LOADRUN_ERR interp=0x00000000 jit=0x00000000
+JITED interp=0x00000000 jit=0x00002f76
+OP 0x0000006f mismatch=0x00000000
+OP 0x0000007f mismatch=0x00000000
+OP 0x000000cf mismatch=0x00000000
+OP 0x0000006c mismatch=0x00000000
+OP 0x0000007c mismatch=0x00000000
+OP 0x000000cc mismatch=0x00000000
+BATT64-DONE
+[   46.319007] reboot: Power down

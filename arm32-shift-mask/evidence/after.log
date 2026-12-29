@@ -1,0 +1,4 @@
+AFTER (patch /tmp/0001-arm32-shift-mask.patch applied, BPF_JIT=y ALWAYS_ON=n)
+boot1: MISMATCH=0 (DIFF lines=0, qemu_exit=0)
+boot2: MISMATCH=0 (DIFF lines=0, qemu_exit=0)
+boot3: MISMATCH=0 (DIFF lines=0, qemu_exit=0)

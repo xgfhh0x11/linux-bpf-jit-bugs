@@ -1,0 +1,4 @@
+BEFORE (buggy HEAD 52967786c7d4, BPF_JIT=y ALWAYS_ON=n)
+boot1: MISMATCH=31 (DIFF lines=31, qemu_exit=0)
+boot2: MISMATCH=31 (DIFF lines=31, qemu_exit=0)
+boot3: MISMATCH=31 (DIFF lines=31, qemu_exit=0)

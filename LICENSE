@@ -1,0 +1,5 @@
+SPDX-License-Identifier: GPL-2.0-only
+
+This repository contains Linux kernel patches and reproducers derived from the
+Linux kernel source, which is licensed under GPL-2.0-only. All material here is
+distributed under the same license.

@@ -1,0 +1,117 @@
+From a65fab542ffde44a8c1ff3e4dccc0a494c518ce5 Mon Sep 17 00:00:00 2001
+From: Utku Erol <utkuerol71@gmail.com>
+Date: Tue, 29 Dec 2026 14:46:22 +0300
+Subject: [PATCH bpf] bpf, arm32: Mask the shift count for register shifts
+
+The ARM shift instructions take the count from Rs[7:0], so a count of 32
+shifts everything out and a count of 64 shifts by 64, while BPF requires
+the count to be masked with 31 for 32-bit and with 63 for 64-bit
+operations. The JIT passes the count through unmasked, so the result
+differs from the interpreter.
+
+For example, with the classic socket filter
+
+    ldi #1
+    ldx #32
+    lsh x
+    ret a
+
+the interpreter returns 1 and the JIT returns 0. The filter was attached
+as uid 65534, so attaching it needs no privileges. ARSH leaks the sign
+bit instead: 0x80000000 arsh 32 gives 0x80000000 in the interpreter and
+0xffffffff on the JIT.
+
+The upper half of a 32-bit result is already correct, bpf_jit_needs_zext()
+is true and the verifier inserts the zero extension, so this is a wrong
+value and not an out-of-bounds access.
+
+Mask the count with 31 in the 32-bit path and with 63 in the 64-bit
+helpers.
+
+The mask is applied at the call sites because emit_alu_r() is also used
+for the 64-bit ALU operations, so it cannot tell a 32-bit shift from a
+64-bit one.
+
+The same bug exists on powerpc64 and powerpc32; fixes for both are on the
+list:
+
+https://lore.kernel.org/bpf/20261228182723.664809-1-utkuerol71@gmail.com/
+https://lore.kernel.org/bpf/20261229001500.742424-1-utkuerol71@gmail.com/
+
+This was found by differential testing of the JIT against the interpreter
+after the same problem was found on powerpc32 and powerpc64, and fixed
+with the assistance of an AI coding tool (Claude Code). Tested under
+qemu-system-arm with BPF_JIT=y and BPF_JIT_ALWAYS_ON=n, over three boots
+each. On a battery of 1152 32-bit ALU programs, 31 differed before and
+none after. On 6075 programs with 64-bit shifts by register, 954 differed
+before and none after.
+
+Fixes: 39c13c204bb1 ("arm: eBPF JIT compiler")
+Cc: stable@vger.kernel.org
+Signed-off-by: Utku Erol <utkuerol71@gmail.com>
+---
+ arch/arm/net/bpf_jit_32.c | 25 +++++++++++++++++++++++++
+ 1 file changed, 25 insertions(+)
+
+diff --git a/arch/arm/net/bpf_jit_32.c b/arch/arm/net/bpf_jit_32.c
+index 16ae9c435c61..72bf82fa9ab1 100644
+--- a/arch/arm/net/bpf_jit_32.c
++++ b/arch/arm/net/bpf_jit_32.c
+@@ -829,6 +829,13 @@ static inline void emit_a32_alu_r64(const bool is64, const s8 dst[],
+ 
+ 		rs = arm_bpf_get_reg32(src_lo, tmp2[1], ctx);
+ 
++		/* Rs[7:0] is the shift count, BPF requires count & 31 */
++		if (BPF_OP(op) == BPF_LSH || BPF_OP(op) == BPF_RSH ||
++		    BPF_OP(op) == BPF_ARSH) {
++			emit(ARM_AND_I(tmp2[0], rs, 0x1f), ctx);
++			rs = tmp2[0];
++		}
++
+ 		/* ALU operation */
+ 		emit_alu_r(rd[1], rs, true, false, op, ctx);
+ 		if (!ctx->prog->aux->verifier_zext)
+@@ -984,6 +991,12 @@ static inline void emit_a32_lsh_r64(const s8 dst[], const s8 src[],
+ 	rt = arm_bpf_get_reg32(src_lo, tmp2[1], ctx);
+ 	rd = arm_bpf_get_reg64(dst, tmp, ctx);
+ 
++	/* Rs[7:0] is the shift count, BPF requires count & 63 */
++	if (rt != tmp2[1])
++		emit(ARM_MOV_R(tmp2[1], rt), ctx);
++	emit(ARM_AND_I(tmp2[1], tmp2[1], 0x3f), ctx);
++	rt = tmp2[1];
++
+ 	/* Do LSH operation */
+ 	emit(ARM_SUB_I(ARM_IP, rt, 32), ctx);
+ 	emit(ARM_RSB_I(tmp2[0], rt, 32), ctx);
+@@ -1008,6 +1021,12 @@ static inline void emit_a32_arsh_r64(const s8 dst[], const s8 src[],
+ 	rt = arm_bpf_get_reg32(src_lo, tmp2[1], ctx);
+ 	rd = arm_bpf_get_reg64(dst, tmp, ctx);
+ 
++	/* Rs[7:0] is the shift count, BPF requires count & 63 */
++	if (rt != tmp2[1])
++		emit(ARM_MOV_R(tmp2[1], rt), ctx);
++	emit(ARM_AND_I(tmp2[1], tmp2[1], 0x3f), ctx);
++	rt = tmp2[1];
++
+ 	/* Do the ARSH operation */
+ 	emit(ARM_RSB_I(ARM_IP, rt, 32), ctx);
+ 	emit(ARM_SUBS_I(tmp2[0], rt, 32), ctx);
+@@ -1033,6 +1052,12 @@ static inline void emit_a32_rsh_r64(const s8 dst[], const s8 src[],
+ 	rt = arm_bpf_get_reg32(src_lo, tmp2[1], ctx);
+ 	rd = arm_bpf_get_reg64(dst, tmp, ctx);
+ 
++	/* Rs[7:0] is the shift count, BPF requires count & 63 */
++	if (rt != tmp2[1])
++		emit(ARM_MOV_R(tmp2[1], rt), ctx);
++	emit(ARM_AND_I(tmp2[1], tmp2[1], 0x3f), ctx);
++	rt = tmp2[1];
++
+ 	/* Do RSH operation */
+ 	emit(ARM_RSB_I(ARM_IP, rt, 32), ctx);
+ 	emit(ARM_SUBS_I(tmp2[0], rt, 32), ctx);
+
+base-commit: 204d9a62039b78714199e4e77b03d07618af1f3e
+-- 
+2.34.1
+

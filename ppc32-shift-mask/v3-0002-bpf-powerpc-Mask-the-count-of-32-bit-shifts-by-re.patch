@@ -1,0 +1,82 @@
+From c5515cf58c5ac1bcf52226d2a77014073a539c8a Mon Sep 17 00:00:00 2001
+From: Utku Erol <utkuerol71@gmail.com>
+Date: Tue, 29 Dec 2026 00:26:20 +0300
+Subject: [PATCH bpf v3 2/2] bpf, powerpc: Mask the count of 32-bit shifts by
+ register on PPC32
+
+RFC 9669 masks the count of a shift by register with 0x1F for 32-bit
+operations (Section 4.1), and the interpreter implements that.
+
+The powerpc32 JIT emits a bare slw, srw or sraw for these. They take the
+count from the low six bits of the register, so when bit 5 of the count
+is set the result is zero (or filled with the sign for sraw) instead of
+the value shifted by the count masked with 31. For example, with r1 = 32
+and w0 = 1, w0 <<= w1 gives 1 in the interpreter and 0 in the JIT.
+
+Mask the count into r0 before the shift. The source register is
+preserved, and r0 is already used as a scratch register by the 64-bit
+shifts.
+
+The 64-bit shifts by register are not affected: they are built from word
+shifts by count, 32 - count and count + 32, for which the 6-bit count
+gives the same result as masking the count with 63.
+
+This was found and fixed with the assistance of an AI coding tool
+(Claude Code), as a follow-up to the same problem in the powerpc64 JIT.
+Tested under qemu-system-ppc (mac99, G4) with pmac32_defconfig, BPF_JIT=y
+and BPF_JIT_ALWAYS_ON=n, comparing the JIT with the interpreter for
+LSH/RSH/ARSH by register with 13 counts from 0 to 127 on two values. Over
+three boots each, 30 of 78 32-bit cases differed before and none after;
+none of the 78 64-bit cases differed before or after.
+
+Fixes: 51c66ad849a7 ("powerpc/bpf: Implement extended BPF on PPC32")
+Cc: stable@vger.kernel.org
+Tested-by: Josef Schlehofer <pepe.schlehofer@gmail.com>
+Signed-off-by: Utku Erol <utkuerol71@gmail.com>
+---
+ arch/powerpc/net/bpf_jit_comp32.c | 14 +++++++++++---
+ 1 file changed, 11 insertions(+), 3 deletions(-)
+
+diff --git a/arch/powerpc/net/bpf_jit_comp32.c b/arch/powerpc/net/bpf_jit_comp32.c
+index 86adafddc372..b27e418b3b82 100644
+--- a/arch/powerpc/net/bpf_jit_comp32.c
++++ b/arch/powerpc/net/bpf_jit_comp32.c
+@@ -666,8 +666,14 @@ int bpf_jit_build_body(struct bpf_prog *fp, u32 *image, u32 *fimage, struct code
+ 			if (IMM_H(imm))
+ 				EMIT(PPC_RAW_XORIS(dst_reg, src2_reg, IMM_H(imm)));
+ 			break;
++		/*
++		 * slw/srw/sraw take a 6-bit count, but the BPF ISA masks the
++		 * count of 32-bit shifts with 31, so mask it first. The 64-bit
++		 * shifts below rely on the 6-bit count and need no masking.
++		 */
+ 		case BPF_ALU | BPF_LSH | BPF_X: /* (u32) dst <<= (u32) src */
+-			EMIT(PPC_RAW_SLW(dst_reg, src2_reg, src_reg));
++			EMIT(PPC_RAW_RLWINM(_R0, src_reg, 0, 27, 31));
++			EMIT(PPC_RAW_SLW(dst_reg, src2_reg, _R0));
+ 			break;
+ 		case BPF_ALU64 | BPF_LSH | BPF_X: /* dst <<= src; */
+ 			bpf_set_seen_register(ctx, tmp_reg);
+@@ -704,7 +710,8 @@ int bpf_jit_build_body(struct bpf_prog *fp, u32 *image, u32 *fimage, struct code
+ 			}
+ 			break;
+ 		case BPF_ALU | BPF_RSH | BPF_X: /* (u32) dst >>= (u32) src */
+-			EMIT(PPC_RAW_SRW(dst_reg, src2_reg, src_reg));
++			EMIT(PPC_RAW_RLWINM(_R0, src_reg, 0, 27, 31));
++			EMIT(PPC_RAW_SRW(dst_reg, src2_reg, _R0));
+ 			break;
+ 		case BPF_ALU64 | BPF_RSH | BPF_X: /* dst >>= src */
+ 			bpf_set_seen_register(ctx, tmp_reg);
+@@ -742,7 +749,8 @@ int bpf_jit_build_body(struct bpf_prog *fp, u32 *image, u32 *fimage, struct code
+ 			}
+ 			break;
+ 		case BPF_ALU | BPF_ARSH | BPF_X: /* (s32) dst >>= src */
+-			EMIT(PPC_RAW_SRAW(dst_reg, src2_reg, src_reg));
++			EMIT(PPC_RAW_RLWINM(_R0, src_reg, 0, 27, 31));
++			EMIT(PPC_RAW_SRAW(dst_reg, src2_reg, _R0));
+ 			break;
+ 		case BPF_ALU64 | BPF_ARSH | BPF_X: /* (s64) dst >>= src */
+ 			bpf_set_seen_register(ctx, tmp_reg);
+-- 
+2.34.1
+
