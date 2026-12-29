@@ -47,6 +47,19 @@ base `204d9a62039b`, built with `LLVM=-20`.
 `evidence/before.log`, `after.log` (ALU32); `shift64_before_summary.log`,
 `shift64_after.log` (ALU64); `cbpf_before.log`, `cbpf_after.log`.
 
+## Changes since v1 (v2)
+- Drop the redundant `ARM_MOV_R` before `ARM_AND_I` in the three 64-bit
+  helpers; `ARM_AND_I` takes a separate source register, so the move is not
+  needed. Noted by the CI review.
+- Correct the changelog: `emit_alu_r()`'s shift cases are reached only for
+  32-bit shifts, so the reason to mask in the callers is that `emit_alu_r()`
+  has no scratch register. Also note that the 64-bit helpers build the shift
+  from two 32-bit shifts split at a count of 32, so the count must be masked
+  with 63.
+- Re-tested with the v2 code: the 64-bit battery (three boots) and the
+  32-bit battery all report 0 mismatch
+  (`evidence/shift64_after_v2.log`, `evidence/shift32_after_v2.log`).
+
 ## Status
-Submitted upstream, under review:
-https://lore.kernel.org/bpf/20261229120758.854973-1-utkuerol71@gmail.com/
+Submitted upstream (v2), under review:
+https://lore.kernel.org/bpf/20261229125922.860042-1-utkuerol71@gmail.com/

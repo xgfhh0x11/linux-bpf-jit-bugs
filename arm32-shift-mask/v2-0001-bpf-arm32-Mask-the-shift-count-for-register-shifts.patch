@@ -1,7 +1,7 @@
-From a65fab542ffde44a8c1ff3e4dccc0a494c518ce5 Mon Sep 17 00:00:00 2001
+From 8e187edce1cfb428742a5dc002c2081d4961922e Mon Sep 17 00:00:00 2001
 From: Utku Erol <utkuerol71@gmail.com>
 Date: Tue, 29 Dec 2026 14:46:22 +0300
-Subject: [PATCH bpf] bpf, arm32: Mask the shift count for register shifts
+Subject: [PATCH bpf v2] bpf, arm32: Mask the shift count for register shifts
 
 The ARM shift instructions take the count from Rs[7:0], so a count of 32
 shifts everything out and a count of 64 shifts by 64, while BPF requires
@@ -26,11 +26,15 @@ is true and the verifier inserts the zero extension, so this is a wrong
 value and not an out-of-bounds access.
 
 Mask the count with 31 in the 32-bit path and with 63 in the 64-bit
-helpers.
+helpers. The 64-bit helpers build the shift from two 32-bit shifts with
+a split at a count of 32, so an unmasked count of 64 or more would take
+the wrong branch; masking with 63 keeps the split correct.
 
-The mask is applied at the call sites because emit_alu_r() is also used
-for the 64-bit ALU operations, so it cannot tell a 32-bit shift from a
-64-bit one.
+The 32-bit register shifts reach emit_alu_r() through
+emit_a32_alu_r64(); the 64-bit shifts have their own helpers. The mask
+is applied in these callers rather than in emit_alu_r(), which has no
+scratch register and would have to clobber the source, possibly a live
+BPF register, to mask it there.
 
 The same bug exists on powerpc64 and powerpc32; fixes for both are on the
 list:
@@ -50,11 +54,18 @@ Fixes: 39c13c204bb1 ("arm: eBPF JIT compiler")
 Cc: stable@vger.kernel.org
 Signed-off-by: Utku Erol <utkuerol71@gmail.com>
 ---
- arch/arm/net/bpf_jit_32.c | 25 +++++++++++++++++++++++++
- 1 file changed, 25 insertions(+)
+Changes in v2:
+ - Drop the redundant ARM_MOV_R in the three 64-bit shift helpers.
+   ARM_AND_I() takes a separate source register, so the move is not
+   needed. Noted by the CI review.
+ - Correct the commit message: emit_alu_r()'s shift cases are reached
+   only for 32-bit shifts; the reason to mask in the callers is the lack
+   of a scratch register in emit_alu_r(). Noted by the CI review.
+ arch/arm/net/bpf_jit_32.c | 19 +++++++++++++++++++
+ 1 file changed, 19 insertions(+)
 
 diff --git a/arch/arm/net/bpf_jit_32.c b/arch/arm/net/bpf_jit_32.c
-index 16ae9c435c61..72bf82fa9ab1 100644
+index 16ae9c435c61..c0d81ff2224f 100644
 --- a/arch/arm/net/bpf_jit_32.c
 +++ b/arch/arm/net/bpf_jit_32.c
 @@ -829,6 +829,13 @@ static inline void emit_a32_alu_r64(const bool is64, const s8 dst[],
@@ -71,40 +82,34 @@ index 16ae9c435c61..72bf82fa9ab1 100644
  		/* ALU operation */
  		emit_alu_r(rd[1], rs, true, false, op, ctx);
  		if (!ctx->prog->aux->verifier_zext)
-@@ -984,6 +991,12 @@ static inline void emit_a32_lsh_r64(const s8 dst[], const s8 src[],
+@@ -984,6 +991,10 @@ static inline void emit_a32_lsh_r64(const s8 dst[], const s8 src[],
  	rt = arm_bpf_get_reg32(src_lo, tmp2[1], ctx);
  	rd = arm_bpf_get_reg64(dst, tmp, ctx);
  
 +	/* Rs[7:0] is the shift count, BPF requires count & 63 */
-+	if (rt != tmp2[1])
-+		emit(ARM_MOV_R(tmp2[1], rt), ctx);
-+	emit(ARM_AND_I(tmp2[1], tmp2[1], 0x3f), ctx);
++	emit(ARM_AND_I(tmp2[1], rt, 0x3f), ctx);
 +	rt = tmp2[1];
 +
  	/* Do LSH operation */
  	emit(ARM_SUB_I(ARM_IP, rt, 32), ctx);
  	emit(ARM_RSB_I(tmp2[0], rt, 32), ctx);
-@@ -1008,6 +1021,12 @@ static inline void emit_a32_arsh_r64(const s8 dst[], const s8 src[],
+@@ -1008,6 +1019,10 @@ static inline void emit_a32_arsh_r64(const s8 dst[], const s8 src[],
  	rt = arm_bpf_get_reg32(src_lo, tmp2[1], ctx);
  	rd = arm_bpf_get_reg64(dst, tmp, ctx);
  
 +	/* Rs[7:0] is the shift count, BPF requires count & 63 */
-+	if (rt != tmp2[1])
-+		emit(ARM_MOV_R(tmp2[1], rt), ctx);
-+	emit(ARM_AND_I(tmp2[1], tmp2[1], 0x3f), ctx);
++	emit(ARM_AND_I(tmp2[1], rt, 0x3f), ctx);
 +	rt = tmp2[1];
 +
  	/* Do the ARSH operation */
  	emit(ARM_RSB_I(ARM_IP, rt, 32), ctx);
  	emit(ARM_SUBS_I(tmp2[0], rt, 32), ctx);
-@@ -1033,6 +1052,12 @@ static inline void emit_a32_rsh_r64(const s8 dst[], const s8 src[],
+@@ -1033,6 +1048,10 @@ static inline void emit_a32_rsh_r64(const s8 dst[], const s8 src[],
  	rt = arm_bpf_get_reg32(src_lo, tmp2[1], ctx);
  	rd = arm_bpf_get_reg64(dst, tmp, ctx);
  
 +	/* Rs[7:0] is the shift count, BPF requires count & 63 */
-+	if (rt != tmp2[1])
-+		emit(ARM_MOV_R(tmp2[1], rt), ctx);
-+	emit(ARM_AND_I(tmp2[1], tmp2[1], 0x3f), ctx);
++	emit(ARM_AND_I(tmp2[1], rt, 0x3f), ctx);
 +	rt = tmp2[1];
 +
  	/* Do RSH operation */
