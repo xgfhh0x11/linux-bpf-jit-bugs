@@ -10,8 +10,7 @@ the ALU is a jump target, when the ALU's source register is its destination
 the MOV is sign-extending.
 
 The register then holds a value the verifier does not track, so a bound the
-verifier established may not hold at run time — the most serious of the four
-bugs here.
+verifier established may not hold at run time.
 
 ## Impact
 On real powerpc32 hardware (P2020/e500v2, reported by Josef Schlehofer) the

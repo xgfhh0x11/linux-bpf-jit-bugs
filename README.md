@@ -4,7 +4,8 @@
 eBPF interpreter, on 32-bit and less common 64-bit architectures. One of them,
 `mips-atomic64-fetch`, is a bug in the kernel's MIPS atomics that the same tests
 found. This repository collects the fixes, evidence and test programs, which are
-otherwise spread over many mailing list threads.
+otherwise spread over many mailing list threads. One more BPF fix, which is not
+about a JIT, is [listed separately](#other-bpf-fixes).
 
 **All of them are posted and under review. None is merged yet** (2026-12-30).
 
@@ -32,6 +33,15 @@ otherwise spread over many mailing list threads.
 
 The `Fixes` column is the commit that each patch blames, not a merge.
 
+## Other BPF fixes
+
+| # | Area | Bug | Fixes | Upstream |
+|---|------|-----|-------|----------|
+| 20 | xfrm kfunc | [network namespace reference imbalance in `bpf_xdp_get_xfrm_state()`](xfrm-kfunc-netns/) | `8f0ec8c68175` | [PATCH bpf](https://lore.kernel.org/bpf/20261229233225.1738174-1-utkuerol71@gmail.com/) |
+
+This one was found by reading the source and has not been reproduced on a running
+kernel.
+
 ## Kinds of bugs
 
 - **Shift count not masked.** RFC 9669 section 4.1 masks the count of a shift by
@@ -56,15 +66,16 @@ from classic BPF (`SO_ATTACH_FILTER`, seccomp) without privileges.
 
 ## Layout
 
-Each directory has a README, the patch as posted, logs from before and after the
-fix, and `SHA256SUMS.txt`. Shared test programs are in [`harness`](harness/). All
+Each directory has a README, the patch as posted, `SHA256SUMS.txt` and, except for
+`ppc32-mov-fold`, `ppc32-shift-mask` and `xfrm-kfunc-netns`, logs from before and
+after the fix. Shared test programs are in [`harness`](harness/). All
 results are from QEMU unless a README says otherwise. The name of the build machine
 was replaced in the logs added on 2026-12-30.
 
 ## Archive
 
-The first four bugs (`ppc64-shift-mask`, `ppc32-mov-fold`, `ppc32-shift-mask`,
-`arm32-shift-mask`) are archived on Zenodo: https://doi.org/10.5281/zenodo.25726393
+Snapshots of this repository are archived on Zenodo. This DOI always leads to the
+latest one: https://doi.org/10.5281/zenodo.25726393
 
 ## License
 

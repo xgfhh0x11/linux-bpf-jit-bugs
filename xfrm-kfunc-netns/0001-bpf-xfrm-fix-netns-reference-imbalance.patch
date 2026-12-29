@@ -1,0 +1,113 @@
+From: Utku Erol <utkuerol71@gmail.com>
+Subject: [PATCH bpf] bpf: xfrm: Fix netns reference imbalance in bpf_xdp_get_xfrm_state()
+
+The opts argument of bpf_xdp_get_xfrm_state() can point to a BPF map
+value that another CPU or user space may modify concurrently.  The
+kfunc reads opts->netns_id separately when acquiring the network
+namespace reference (get_net_ns_by_id()) and when releasing it
+(put_net()):
+
+	if (opts->netns_id >= 0) {
+		net = get_net_ns_by_id(net, opts->netns_id);
+		...
+	}
+	x = xfrm_state_lookup(...);
+	if (opts->netns_id >= 0)
+		put_net(net);
+
+A concurrent write that flips netns_id between the two reads unbalances
+the get/put pair:
+
+	CPU 0                                  CPU 1
+	read opts->netns_id (-1)
+	skip get_net_ns_by_id()
+	                                       write opts->netns_id (id)
+	read opts->netns_id (id)
+	put_net(net)  /* no matching get */
+
+The unmatched put_net() drops a reference the kfunc never took on
+dev_net(xdp->rxq->dev); repeating it can destroy a live namespace and
+crash later users.  The reverse transition leaks a reference.
+
+This is the same bug class fixed for the conntrack kfuncs in commit
+fdeba03fea78 ("bpf: Fix netns reference imbalance in conntrack kfuncs");
+that fix did not cover xfrm.
+
+Snapshot every input field of opts once (READ_ONCE(), and a single copy
+of daddr) before validating or using it, so the netns_id used for the
+get is identical to the one used for the put and the lookup inputs stay
+stable for the invocation.
+
+Found by my audit of the kfunc set with AI assistance; analysed and
+fixed by me. I have not reproduced this on a live kernel; the report
+rests on the source defect and the conntrack precedent above.
+
+Fixes: 8f0ec8c68175 ("bpf: xfrm: Add bpf_xdp_get_xfrm_state() kfunc")
+Cc: stable@vger.kernel.org
+Signed-off-by: Utku Erol <utkuerol71@gmail.com>
+---
+ net/xfrm/xfrm_state_bpf.c | 29 ++++++++++++++++++++++-------
+ 1 file changed, 22 insertions(+), 7 deletions(-)
+
+diff --git a/net/xfrm/xfrm_state_bpf.c b/net/xfrm/xfrm_state_bpf.c
+index 4180c317f9bc..5cb9e6056d9d 100644
+--- a/net/xfrm/xfrm_state_bpf.c
++++ b/net/xfrm/xfrm_state_bpf.c
+@@ -67,6 +67,12 @@ bpf_xdp_get_xfrm_state(struct xdp_md *ctx, struct bpf_xfrm_state_opts *opts, u32
+ 	struct xdp_buff *xdp = (struct xdp_buff *)ctx;
+ 	struct net *net = dev_net(xdp->rxq->dev);
+ 	struct xfrm_state *x;
++	s32 netns_id;
++	u32 mark;
++	xfrm_address_t daddr;
++	__be32 spi;
++	u8 proto;
++	u16 family;
+ 
+ 	if (opts__sz < sizeof(opts->error))
+ 		return NULL;
+@@ -76,23 +82,38 @@ bpf_xdp_get_xfrm_state(struct xdp_md *ctx, struct bpf_xfrm_state_opts *opts, u32
+ 		return NULL;
+ 	}
+ 
+-	if (unlikely(opts->netns_id < BPF_F_CURRENT_NETNS)) {
++	/*
++	 * opts may live in a BPF map value that another CPU or user space can
++	 * modify concurrently. Snapshot every input field once so that the
++	 * netns_id used to acquire the namespace reference is the same value
++	 * used to release it; reading opts->netns_id separately for the get
++	 * and the put lets a concurrent writer unbalance the pair and underflow
++	 * the netns refcount. Same class as commit fdeba03fea78 ("bpf: Fix
++	 * netns reference imbalance in conntrack kfuncs").
++	 */
++	netns_id = READ_ONCE(opts->netns_id);
++	mark = READ_ONCE(opts->mark);
++	memcpy(&daddr, &opts->daddr, sizeof(daddr));
++	spi = READ_ONCE(opts->spi);
++	proto = READ_ONCE(opts->proto);
++	family = READ_ONCE(opts->family);
++
++	if (unlikely(netns_id < BPF_F_CURRENT_NETNS)) {
+ 		opts->error = -EINVAL;
+ 		return NULL;
+ 	}
+ 
+-	if (opts->netns_id >= 0) {
+-		net = get_net_ns_by_id(net, opts->netns_id);
++	if (netns_id >= 0) {
++		net = get_net_ns_by_id(net, netns_id);
+ 		if (unlikely(!net)) {
+ 			opts->error = -ENONET;
+ 			return NULL;
+ 		}
+ 	}
+ 
+-	x = xfrm_state_lookup(net, opts->mark, &opts->daddr, opts->spi,
+-			      opts->proto, opts->family);
++	x = xfrm_state_lookup(net, mark, &daddr, spi, proto, family);
+ 
+-	if (opts->netns_id >= 0)
++	if (netns_id >= 0)
+ 		put_net(net);
+ 	if (!x)
+ 		opts->error = -ENOENT;
