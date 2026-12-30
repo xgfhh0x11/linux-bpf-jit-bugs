@@ -1,0 +1,273 @@
+
+OpenSBI v0.9
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|____/_____|
+        | |
+        |_|
+
+Platform Name             : riscv-virtio,qemu
+Platform Features         : timer,mfdeleg
+Platform HART Count       : 1
+Firmware Base             : 0x80000000
+Firmware Size             : 100 KB
+Runtime SBI Version       : 0.2
+
+Domain0 Name              : root
+Domain0 Boot HART         : 0
+Domain0 HARTs             : 0*
+Domain0 Region00          : 0x0000000080000000-0x000000008001ffff ()
+Domain0 Region01          : 0x0000000000000000-0xffffffffffffffff (R,W,X)
+Domain0 Next Address      : 0x0000000080200000
+Domain0 Next Arg1         : 0x000000009f000000
+Domain0 Next Mode         : S-mode
+Domain0 SysReset          : yes
+
+Boot HART ID              : 0
+Boot HART Domain          : root
+Boot HART ISA             : rv64imafdcsu
+Boot HART Features        : scounteren,mcounteren,time
+Boot HART PMP Count       : 16
+Boot HART PMP Granularity : 4
+Boot HART PMP Address Bits: 54
+Boot HART MHPM Count      : 0
+Boot HART MHPM Count      : 0
+Boot HART MIDELEG         : 0x0000000000000222
+Boot HART MEDELEG         : 0x000000000000b109
+[    0.000000] Booting Linux on hartid 0
+[    0.000000] Linux version 7.4.0-g8e187edce1cf (root@build) (Ubuntu clang version 20.1.8 (++20250708082409+6fb913d3e2ec-1~exp1~20250708202428.132), Ubuntu LLD 20.1.8) #2 SMP PREEMPT_DYNAMIC Tue Dec 29 16:52:59 +03 2026
+[    0.000000] Machine model: riscv-virtio,qemu
+[    0.000000] SBI specification v0.2 detected
+[    0.000000] SBI implementation ID=0x1 Version=0x9
+[    0.000000] SBI TIME extension detected
+[    0.000000] SBI IPI extension detected
+[    0.000000] SBI RFENCE extension detected
+[    0.000000] efi: UEFI not found.
+[    0.000000] OF: reserved mem: 0x0000000080000000..0x000000008001ffff (128 KiB) map non-reusable mmode_resv0@80000000
+[    0.000000] SBI HSM extension detected
+[    0.000000] Falling back to deprecated "riscv,isa"
+[    0.000000] riscv: base ISA extensions acdfim
+[    0.000000] riscv: ELF capabilities acdfim
+[    0.000000] Ticket spinlock: enabled
+[    0.000000] Zone ranges:
+[    0.000000]   DMA32    [mem 0x0000000080000000-0x000000009fffffff]
+[    0.000000]   Normal   empty
+[    0.000000] Movable zone start for each node
+[    0.000000] Early memory node ranges
+[    0.000000]   node   0: [mem 0x0000000080000000-0x000000009fffffff]
+[    0.000000] Initmem setup node 0 [mem 0x0000000080000000-0x000000009fffffff]
+[    0.000000] percpu: Embedded 31 pages/cpu s89624 r8192 d29160 u126976
+[    0.000000] Kernel command line: console=ttyS0 panic=1 rdinit=/init
+[    0.000000] printk: log buffer data + meta data: 131072 + 458752 = 589824 bytes
+[    0.000000] Dentry cache hash table entries: 65536 (order: 7, 524288 bytes, linear)
+[    0.000000] Inode-cache hash table entries: 32768 (order: 6, 262144 bytes, linear)
+[    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 131072
+[    0.000000] mem auto-init: stack:all(zero), heap alloc:off, heap free:off
+[    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=1, Nodes=1
+[    0.000000] ftrace: allocating 48184 entries in 190 pages
+[    0.000000] ftrace: allocated 190 pages with 6 groups
+[    0.000000] Dynamic Preempt: lazy
+[    0.000000] rcu: Preemptible hierarchical RCU implementation.
+[    0.000000] rcu: 	RCU event tracing is enabled.
+[    0.000000] rcu: 	RCU restricting CPUs from NR_CPUS=256 to nr_cpu_ids=1.
+[    0.000000] rcu: 	RCU priority boosting: priority 1 delay 500 ms.
+[    0.000000] 	Trampoline variant of Tasks RCU enabled.
+[    0.000000] 	Rude variant of Tasks RCU enabled.
+[    0.000000] 	Tracing variant of Tasks RCU enabled.
+[    0.000000] rcu: RCU calculated value of scheduler-enlistment delay is 25 jiffies.
+[    0.000000] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=1
+[    0.000000] RCU Tasks: Setting shift to 0 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=1.
+[    0.000000] RCU Tasks Rude: Setting shift to 0 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=1.
+[    0.000000] NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+[    0.000000] riscv-intc: 64 local interrupts mapped
+[    0.000000] riscv: providing IPIs using SBI IPI extension
+[    0.000000] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.000000] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+[    0.000000] clocksource: riscv_clocksource: mask: 0xffffffffffffffff max_cycles: 0x24e6a1710, max_idle_ns: 440795202120 ns
+[    0.000025] sched_clock: 64 bits at 10MHz, resolution 100ns, wraps every 4398046511100ns
+[    0.002121] Console: colour dummy device 80x25
+[    0.003526] Calibrating delay loop (skipped), value calculated using timer frequency.. 20.00 BogoMIPS (lpj=40000)
+[    0.003603] pid_max: default: 32768 minimum: 301
+[    0.008329] Mount-cache hash table entries: 1024 (order: 1, 8192 bytes, linear)
+[    0.008350] Mountpoint-cache hash table entries: 1024 (order: 1, 8192 bytes, linear)
+[    0.012250] VFS: Finished mounting rootfs on nullfs
+[    0.026866] riscv: ELF compat mode unsupported
+[    0.026988] ASID allocator using 16 bits (65536 entries)
+[    0.027546] rcu: Hierarchical SRCU implementation.
+[    0.027575] rcu: 	Max phase no-delay instances is 1000.
+[    0.029871] EFI services will not be available.
+[    0.030094] smp: Bringing up secondary CPUs ...
+[    0.030965] smp: Brought up 1 node, 1 CPU
+[    0.033679] Memory: 445556K/524288K available (13985K kernel code, 3461K rwdata, 10240K rodata, 2998K init, 511K bss, 74824K reserved, 0K cma-reserved)
+[    0.037889] devtmpfs: initialized
+[    0.043547] posixtimers hash table entries: 512 (order: 1, 8192 bytes, linear)
+[    0.043862] futex hash table entries: 256 (16384 bytes on 1 NUMA nodes, total 16 KiB, linear).
+[    0.048632] DMI: not present or invalid.
+[    0.049714] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    0.051357] DMA: preallocated 128 KiB GFP_KERNEL|GFP_DMA32 pool for atomic allocations
+[    0.051499] audit: initializing netlink subsys (disabled)
+[    0.058988] audit: type=2000 audit(0.048:1): state=initialized audit_enabled=0 res=1
+[    0.076309] thermal_sys: Registered thermal governor 'step_wise'
+[    0.076626] cpuidle: using governor menu
+[    0.077837] suspend: HSM suspend not available
+[    0.092610] HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+[    0.094947] ACPI: Interpreter disabled.
+[    0.095157] iommu: Default domain type: Translated
+[    0.095172] iommu: DMA domain TLB invalidation policy: strict mode
+[    0.104544] SCSI subsystem initialized
+[    0.105412] usbcore: registered new interface driver usbfs
+[    0.105533] usbcore: registered new interface driver hub
+[    0.105624] usbcore: registered new device driver usb
+[    0.106714] Advanced Linux Sound Architecture Driver Initialized.
+[    0.121512] vgaarb: loaded
+[    0.122704] clocksource: Switched to clocksource riscv_clocksource
+[    0.145348] pnp: PnP ACPI: disabled
+[    0.146779] NET: Registered PF_INET protocol family
+[    0.148001] IP idents hash table entries: 8192 (order: 4, 65536 bytes, linear)
+[    0.153042] tcp_listen_portaddr_hash hash table entries: 256 (order: 0, 4096 bytes, linear)
+[    0.153898] TCP established hash table entries: 4096 (order: 3, 32768 bytes, linear)
+[    0.153996] TCP bind hash table entries: 4096 (order: 5, 131072 bytes, linear)
+[    0.154061] TCP: Hash tables configured (established 4096 bind 4096)
+[    0.154383] UDP hash table entries: 256 (order: 2, 16384 bytes, linear)
+[    0.155713] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    0.157787] RPC: Registered named UNIX socket transport module.
+[    0.157823] RPC: Registered udp transport module.
+[    0.158785] RPC: Registered tcp transport module.
+[    0.158796] RPC: Registered tcp-with-tls transport module.
+[    0.158801] RPC: Registered tcp NFSv4.1 backchannel transport module.
+[    0.175189] cpu0: scalar unaligned word access speed is 7.57x byte access speed (fast)
+[    0.191929] PCI: CLS 0 bytes, default 64
+[    0.192142] NET: Registered PF_INET6 protocol family
+[    0.200210] Segment Routing with IPv6
+[    0.200313] In-situ OAM (IOAM) with IPv6
+[    0.203932] Unpacking initramfs...
+[    0.207709] workingset: timestamp_bits=46 (anon: 41) max_order=17 bucket_order=0 (anon: 0)
+[    0.215048] Key type nfs_keyring registered
+[    0.217130] NFS: Registering the id_resolver key type
+[    0.217206] Key type id_resolver registered
+[    0.217212] Key type id_legacy registered
+[    0.217357] nfs4filelayout_init: NFSv4 File Layout Driver Registering...
+[    0.217416] nfs4flexfilelayout_init: NFSv4 Flexfile Layout Driver Registering...
+[    0.218563] 9p: Installing v9fs 9p2000 file system support
+[    0.219265] Freeing initrd memory: 4K
+[    0.221254] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 244)
+[    0.221552] io scheduler mq-deadline registered
+[    0.221584] io scheduler kyber registered
+[    0.221685] io scheduler bfq registered
+[    0.227588] riscv-plic: plic@c000000: mapped 54 interrupts with 1 handlers for 2 contexts.
+[    0.232445] pci-host-generic 30000000.pci: host bridge /soc/pci@30000000 ranges:
+[    0.233625] pci-host-generic 30000000.pci:       IO 0x0003000000..0x000300ffff -> 0x0000000000
+[    0.233865] pci-host-generic 30000000.pci:      MEM 0x0040000000..0x007fffffff -> 0x0040000000
+[    0.233894] pci-host-generic 30000000.pci:      MEM 0x0400000000..0x07ffffffff -> 0x0400000000
+[    0.234882] pci-host-generic 30000000.pci: Memory resource size exceeds max for 32 bits
+[    0.235069] pci-host-generic 30000000.pci: ECAM at [mem 0x30000000-0x3fffffff] for [bus 00-ff]
+[    0.236632] pci-host-generic 30000000.pci: PCI host bridge to bus 0000:00
+[    0.236783] pci_bus 0000:00: root bus resource [bus 00-ff]
+[    0.236807] pci_bus 0000:00: root bus resource [io  0x0000-0xffff]
+[    0.236819] pci_bus 0000:00: root bus resource [mem 0x40000000-0x7fffffff]
+[    0.236822] pci_bus 0000:00: root bus resource [mem 0x400000000-0x7ffffffff]
+[    0.238219] pci 0000:00:00.0: [1b36:0008] type 00 class 0x060000 conventional PCI endpoint
+[    0.245338] pci_bus 0000:00: resource 4 [io  0x0000-0xffff]
+[    0.245360] pci_bus 0000:00: resource 5 [mem 0x40000000-0x7fffffff]
+[    0.245364] pci_bus 0000:00: resource 6 [mem 0x400000000-0x7ffffffff]
+[    0.325248] Serial: 8250/16550 driver, 4 ports, IRQ sharing disabled
+[    0.338853] printk: console [ttyS0] disabled
+[    0.342234] 10000000.uart: ttyS0 MMIO:0x0000000010000000 (irq = 12, base_baud = 230400) is a 16550A
+[    0.347246] printk: console [ttyS0] enabled
+[    0.373075] loop: module loaded
+[    0.379367] e1000e: Intel(R) PRO/1000 Network Driver
+[    0.379382] e1000e: Copyright(c) 1999 - 2015 Intel Corporation.
+[    0.382415] usbcore: registered new interface driver uas
+[    0.382502] usbcore: registered new interface driver usb-storage
+[    0.383246] mousedev: PS/2 mouse device common for all mice
+[    0.386888] goldfish_rtc 101000.rtc: registered as rtc0
+[    0.387823] goldfish_rtc 101000.rtc: setting system clock to 2026-12-29T15:17:09 UTC (1798557429)
+[    0.394197] usbcore: registered new interface driver usbhid
+[    0.394217] usbhid: USB HID core driver
+[    0.398420] NET: Registered PF_PACKET protocol family
+[    0.399624] 9pnet: Installing 9P2000 support
+[    0.399795] Key type dns_resolver registered
+[    0.433071] Legacy PMU implementation is available
+[    0.559569] clk: Disabling unused clocks
+[    0.559694] PM: genpd: Disabling unused power domains
+[    0.559758] ALSA device list:
+[    0.559789]   No soundcards found.
+[    0.583144] Freeing unused kernel image (initmem) memory: 2996K
+[    0.585849] Checked W+X mappings: passed, no W+X pages found
+[    0.585986] Run /init as init process
+V3-START jfd=00000003 mfd=00000004 map=87c58000
+X code=000000bf off=00000020 loaded=00000019 rej=00000000 runs=000029c4 mm=00000000
+imm=00000010 U code=000000d4 off=00000000 loaded=00000014 rej=00000000 runs=000002d0 mm=00000000
+imm=00000010 U code=000000dc off=00000000 loaded=00000014 rej=00000000 runs=000002d0 mm=00000000
+imm=00000010 U code=000000d7 off=00000000 loaded=00000014 rej=00000000 runs=000002d0 mm=00000000
+imm=00000020 U code=000000d4 off=00000000 loaded=00000014 rej=00000000 runs=000002d0 mm=00000000
+imm=00000020 U code=000000dc off=00000000 loaded=00000014 rej=00000000 runs=000002d0 mm=00000000
+imm=00000020 U code=000000d7 off=00000000 loaded=00000014 rej=00000000 runs=000002d0 mm=00000000
+imm=00000040 U code=000000d4 off=00000000 loaded=00000014 rej=00000000 runs=000002d0 mm=00000000
+imm=00000040 U code=000000dc off=00000000 loaded=00000014 rej=00000000 runs=000002d0 mm=00000000
+imm=00000040 U code=000000d7 off=00000000 loaded=00000014 rej=00000000 runs=000002d0 mm=00000000
+X code=0000001d off=00000000 loaded=00000019 rej=00000000 runs=000029c4 mm=00000000
+K code=00000015 off=00000000 loaded=00000032 rej=00000000 runs=00000708 mm=00000000
+X code=0000002d off=00000000 loaded=00000019 rej=00000000 runs=000029c4 mm=00000000
+K code=00000025 off=00000000 loaded=00000032 rej=00000000 runs=00000708 mm=00000000
+X code=0000003d off=00000000 loaded=00000019 rej=00000000 runs=000029c4 mm=00000000
+K code=00000035 off=00000000 loaded=00000032 rej=00000000 runs=00000708 mm=00000000
+X code=0000004d off=00000000 loaded=00000019 rej=00000000 runs=000029c4 mm=00000000
+K code=00000045 off=00000000 loaded=00000032 rej=00000000 runs=00000708 mm=00000000
+X code=0000005d off=00000000 loaded=00000019 rej=00000000 runs=000029c4 mm=00000000
+K code=00000055 off=00000000 loaded=00000032 rej=00000000 runs=00000708 mm=00000000
+X code=0000006d off=00000000 loaded=00000019 rej=00000000 runs=000029c4 mm=00000000
+K code=00000065 off=00000000 loaded=00000032 rej=00000000 runs=00000708 mm=00000000
+X code=0000007d off=00000000 loaded=00000019 rej=00000000 runs=000029c4 mm=00000000
+K code=00000075 off=00000000 loaded=00000032 rej=00000000 runs=00000708 mm=00000000
+X code=000000ad off=00000000 loaded=00000019 rej=00000000 runs=000029c4 mm=00000000
+K code=000000a5 off=00000000 loaded=00000032 rej=00000000 runs=00000708 mm=00000000
+X code=000000bd off=00000000 loaded=00000019 rej=00000000 runs=000029c4 mm=00000000
+K code=000000b5 off=00000000 loaded=00000032 rej=00000000 runs=00000708 mm=00000000
+X code=000000cd off=00000000 loaded=00000019 rej=00000000 runs=000029c4 mm=00000000
+K code=000000c5 off=00000000 loaded=00000032 rej=00000000 runs=00000708 mm=00000000
+X code=000000dd off=00000000 loaded=00000019 rej=00000000 runs=000029c4 mm=00000000
+K code=000000d5 off=00000000 loaded=00000032 rej=00000000 runs=00000708 mm=00000000
+X code=0000001e off=00000000 loaded=00000019 rej=00000000 runs=000029c4 mm=00000000
+K code=00000016 off=00000000 loaded=00000032 rej=00000000 runs=00000708 mm=00000000
+X code=0000002e off=00000000 loaded=00000019 rej=00000000 runs=000029c4 mm=00000000
+K code=00000026 off=00000000 loaded=00000032 rej=00000000 runs=00000708 mm=00000000
+X code=0000003e off=00000000 loaded=00000019 rej=00000000 runs=000029c4 mm=00000000
+K code=00000036 off=00000000 loaded=00000032 rej=00000000 runs=00000708 mm=00000000
+X code=0000004e off=00000000 loaded=00000019 rej=00000000 runs=000029c4 mm=00000000
+K code=00000046 off=00000000 loaded=00000032 rej=00000000 runs=00000708 mm=00000000
+X code=0000005e off=00000000 loaded=00000019 rej=00000000 runs=000029c4 mm=00000000
+K code=00000056 off=00000000 loaded=00000032 rej=00000000 runs=00000708 mm=00000000
+X code=0000006e off=00000000 loaded=00000019 rej=00000000 runs=000029c4 mm=00000000
+K code=00000066 off=00000000 loaded=00000032 rej=00000000 runs=00000708 mm=00000000
+X code=0000007e off=00000000 loaded=00000019 rej=00000000 runs=000029c4 mm=00000000
+K code=00000076 off=00000000 loaded=00000032 rej=00000000 runs=00000708 mm=00000000
+X code=000000ae off=00000000 loaded=00000019 rej=00000000 runs=000029c4 mm=00000000
+K code=000000a6 off=00000000 loaded=00000032 rej=00000000 runs=00000708 mm=00000000
+X code=000000be off=00000000 loaded=00000019 rej=00000000 runs=000029c4 mm=00000000
+K code=000000b6 off=00000000 loaded=00000032 rej=00000000 runs=00000708 mm=00000000
+X code=000000ce off=00000000 loaded=00000019 rej=00000000 runs=000029c4 mm=00000000
+K code=000000c6 off=00000000 loaded=00000032 rej=00000000 runs=00000708 mm=00000000
+X code=000000de off=00000000 loaded=00000019 rej=00000000 runs=000029c4 mm=00000000
+K code=000000d6 off=00000000 loaded=00000032 rej=00000000 runs=00000708 mm=00000000
+imm=00000000 U code=00000071 off=00000000 loaded=00000014 rej=00000000 runs=000002d0 mm=00000000
+imm=00000000 U code=00000091 off=00000000 loaded=00000014 rej=00000000 runs=000002d0 mm=00000000
+X code=00000073 off=00000000 loaded=00000019 rej=00000000 runs=000029c4 mm=00000000
+K code=00000072 off=00000000 loaded=00000032 rej=00000000 runs=00000708 mm=00000000
+imm=00000000 U code=00000069 off=00000000 loaded=00000014 rej=00000000 runs=000002d0 mm=00000000
+imm=00000000 U code=00000089 off=00000000 loaded=00000014 rej=00000000 runs=000002d0 mm=00000000
+X code=0000006b off=00000000 loaded=00000019 rej=00000000 runs=000029c4 mm=00000000
+K code=0000006a off=00000000 loaded=00000032 rej=00000000 runs=00000708 mm=00000000
+imm=00000000 U code=00000061 off=00000000 loaded=00000014 rej=00000000 runs=000002d0 mm=00000000
+imm=00000000 U code=00000081 off=00000000 loaded=00000014 rej=00000000 runs=000002d0 mm=00000000
+X code=00000063 off=00000000 loaded=00000019 rej=00000000 runs=000029c4 mm=00000000
+K code=00000062 off=00000000 loaded=00000032 rej=00000000 runs=00000708 mm=00000000
+imm=00000000 U code=00000079 off=00000000 loaded=00000014 rej=00000000 runs=000002d0 mm=00000000
+X code=0000007b off=00000000 loaded=00000019 rej=00000000 runs=000029c4 mm=00000000
+K code=0000007a off=00000000 loaded=00000032 rej=00000000 runs=00000708 mm=00000000
+V3-TOTAL loaded=000008f7 rejected=00000000 loadasym_or_jitstate=00000000 runs=00054b7c runerr=00000000 MISMATCH=00000000
+V3-DONE
+[   13.554565] reboot: Power down

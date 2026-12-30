@@ -15,7 +15,12 @@ are not affected. This is the powerpc32 counterpart of bug #1 (powerpc64).
 ## Evidence
 Three boots on QEMU mac99/G4, `pmac32_defconfig` + BPF JIT, base `204d9a62039b`:
 30 of 78 ALU32 cases differed before the fix, none after; the 78 ALU64 cases
-never differed. Boot logs: `../ppc64-shift-mask/evidence/ppc32_before_boot*.log`.
+never differed. Boot logs before the fix:
+`../ppc64-shift-mask/evidence/ppc32_before_boot*.log`. After the fix:
+`evidence/ppc32_after_boot*.log` (this patch alone) and
+`evidence/ppc32_series_boot*.log` (the whole v3 series). Each of the six ends in
+`SUMMARY ALU32 diff=0/78 ALU64 diff=0/78 interp_vs_rfc=0 errors=0`. The name of
+the build machine was replaced in these six logs.
 
 ## Status
 Submitted upstream (v3 2/2), tested by Josef Schlehofer, not merged:

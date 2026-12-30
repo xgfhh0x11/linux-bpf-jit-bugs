@@ -82,15 +82,22 @@ prints a table over all of them. These corroborate the runtime QEMU/KASAN
 evidence --- for the tail-call and refcount defects the runtime evidence remains
 authoritative.
 
+## Back ends with no finding
+
+The same tests found nothing on m68k, riscv64 and s390x. The logs, and the two
+emulator versions that were needed to tell an s390x guest crash under QEMU 6.2
+from a JIT defect, are in [`no-finding`](no-finding/).
+
 ## Layout
 
 Each directory has a README, the patch as posted, `SHA256SUMS.txt` and, except for
-`ppc32-mov-fold` and `ppc32-shift-mask`, logs from before and after the fix. The
-`ppc32-shift-mask` logs are bundled with `ppc64-shift-mask` (the same v3 series);
-`ppc32-mov-fold` is source-only, its demonstrator withheld until the fix merges. Shared test programs are in [`harness`](harness/); a prototype in-tree-style
+`ppc32-mov-fold`, logs from before and after the fix. The `ppc32-shift-mask` logs
+from before the fix are bundled with `ppc64-shift-mask` (the same v3 series);
+those from after the fix are in its own directory. `ppc32-mov-fold` is
+source-only, its demonstrator withheld until the fix merges. Shared test programs are in [`harness`](harness/); a prototype in-tree-style
 conformance test, runnable with host gcc, is in [`kselftest`](kselftest/). All
 results are from QEMU unless a README says otherwise. The name of the build machine
-was replaced in the logs added on 2026-12-30.
+was replaced in the logs added on 2026-12-30 and later.
 
 ## Archive
 

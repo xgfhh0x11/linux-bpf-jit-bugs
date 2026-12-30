@@ -1,0 +1,216 @@
+qemu-system-s390x: warning: 'msa5-base' requires 'kimd-sha-512'.
+qemu-system-s390x: warning: 'msa5-base' requires 'klmd-sha-512'.
+[    1.026508] rcu: sanitize_kthread_prio: Limited prio to 2 from 1
+[    2.380004] torture module --- rcu:  disable_onoff_at_boot=0 ftrace_dump_at_shutdown=0 verbose_sleep_frequency=0 verbose_sleep_duration=1 random_shuffle=0 still booting
+[    2.382785] rcu-torture:--- Start of test: nreaders=1 nwriters=1 nfakewriters=4 stat_interval=60 verbose=1 test_no_idle_hz=1 shuffle_interval=3 stutter=5 irqreader=1 fqs_duration=0 fqs_holdoff=0 fqs_stutter=3 test_boost=1/1 test_boost_interval=7 test_boost_duration=4 test_boost_holdoff=0 shutdown_secs=0 stall_cpu=0 stall_cpu_holdoff=10 stall_cpu_irqsoff=0 stall_cpu_block=0 stall_cpu_repeat=0 n_barrier_cbs=0 onoff_interval=0 onoff_holdoff=0 read_exit_delay=13 read_exit_burst=16 reader_flavor=1 nocbs_nthreads=0 nocbs_toggle=1000 test_nmis=0 nmi_calls=1 preempt_duration=0 preempt_interval=1000 n_up_down=32
+[    2.382940] rcu:  Start-test grace-period state: g-1132 f0x0
+[    2.385900] rcu_torture_write_types: Testing 11 update types.
+[    2.386013] rcu-torture: Creating rcu_torture_fakewriter task
+[    2.389037] rcu-torture: Creating rcu_torture_fakewriter task
+[    2.391784] rcu-torture: rcu_torture_fakewriter task started
+[    2.392472] rcu-torture: Creating rcu_torture_fakewriter task
+[    2.393551] rcu-torture: rcu_torture_fakewriter task started
+[    2.394479] rcu-torture: Creating rcu_torture_fakewriter task
+[    2.395852] rcu-torture: rcu_torture_fakewriter task started
+[    2.401722] rcu-torture: rcu_torture_fakewriter task started
+[    2.402082] rcu-torture: Creating rcu_torture_reader task
+[    2.404658] rcu-torture: Creating rcu_torture_writer task
+[    2.404799] rcu-torture: rcu_torture_reader task started
+[    2.409359] rcu-torture: rcu_torture_updown_init: Disabling up/down reader tests due to lack of primitives
+[    2.409456] rcu-torture: Creating rcu_torture_stats task
+[    2.409891] rcu-torture: rcu_torture_writer task started
+[    2.409933] rcu-torture: GP expediting controlled from boot/sysfs for rcu.
+[    2.410409] rcu-torture: Creating torture_shuffle task
+[    2.412567] rcu-torture: rcu_torture_stats task started
+[    2.413589] rcu-torture: Creating torture_stutter task
+[    2.414558] rcu-torture: torture_shuffle task started
+[    2.417166] rcu-torture: torture_stutter task started
+[    2.417496] rcu-torture: Creating rcu_torture_boost task
+[    2.420130] rcu-torture: rcu_torture_fwd_prog_init: Limiting fwd_progress to # CPUs.
+[    2.420130] 
+[    2.420381] rcu-torture: Creating rcu_torture_fwd_prog task
+[    2.420500] rcu-torture: rcu_torture_boost started
+[    2.422706] rcu-torture: Creating rcu_torture_read_exit task
+[    2.423283] torture_init_begin: Refusing rcu init: rcu running.
+[    2.423324] torture_init_begin: One torture test at a time!
+[    2.423975] rcu-torture: rcu_torture_read_exit: Start of test
+[    2.424019] rcu-torture: rcu_torture_read_exit: Start of episode
+[    2.425007] rcu-torture: rcu_torture_fwd_progress task started
+[    4.281521] vmlogrdr: not running under VM, driver not loaded.
+[    4.283933] monreader: The z/VM *MONITOR record device driver cannot be loaded without z/VM
+[    4.284004] vmur: The z/VM virtual unit record device driver cannot be loaded without z/VM
+[    4.296194] Driver 'cex4card' was unable to register with bus_type 'ap' because the bus was not initialized.
+[    8.338147] rcu-torture: rcu_torture_read_exit: End of episode
+[   13.283927]     # test_unwind_flags: unwind state reliable but addr is 0
+[   13.284080]     # test_unwind_flags:  [irq    000000001fdaf9e8] unwindme_func4+0x166/0x408
+[   13.284124]     # test_unwind_flags:  [irq    000000001fdafbc0] unwindme_func3+0x2c/0x38
+[   13.285812]     # test_unwind_flags:  [irq    000000001fdafbd8] unwindme_func2+0xdc/0xf0
+[   13.285845]     # test_unwind_flags:  [irq    000000001fdafc38] unwindme_func1+0x22/0x30
+[   13.285870]     # test_unwind_flags:  [irq    000000001fdafc50] unwindme_timer_fn+0x44/0x60
+[   13.285894]     # test_unwind_flags:  [irq    000000001fdafc80] call_timer_fn+0x3a/0x1e0
+[   13.285918]     # test_unwind_flags:  [irq    000000001fdafcc8] __run_timers+0x2c8/0x3c8
+[   13.285942]     # test_unwind_flags:  [irq    000000001fdafd98] __run_timer_base+0x64/0xb0
+[   13.285967]     # test_unwind_flags:  [irq    000000001fdafdd0] run_timer_softirq+0x40/0x70
+[   13.285991]     # test_unwind_flags:  [irq    000000001fdafde8] handle_softirqs+0x194/0x470
+[   13.286015]     # test_unwind_flags:  [irq    000000001fdafe98] irq_exit_rcu+0xe2/0x108
+[   13.286039]     # test_unwind_flags:  [task   000003ffff65b958] do_ext_irq+0xd6/0x2a0
+[   13.286063]     # test_unwind_flags:  [task   000003ffff65b9f8] ext_int_handler+0xec/0x118
+[   13.286087]     # test_unwind_flags:  [task   000003ffff65bb60] arch_cpu_idle+0xcc/0xd8
+[   13.286109]     # test_unwind_flags: 
+[   13.287032]     # test_unwind_flags: EXPECTATION FAILED at arch/s390/lib/test_unwind.c:505
+[   13.287032]     Expected 0 == test_unwind_irq(&u), but
+[   13.287032]         test_unwind_irq(&u) == -22 (0xffffffffffffffea)
+[   13.290497]     # test_unwind_flags: unwind state reliable but addr is 0
+[   13.290573]     # test_unwind_flags:  [nodat  000000001fdabca8] unwindme_func4+0x166/0x408
+[   13.290598]     # test_unwind_flags:  [nodat  000000001fdabe80] unwindme_func3+0x2c/0x38
+[   13.290619]     # test_unwind_flags:  [nodat  000000001fdabe98] unwindme_func2+0x8c/0xf0
+[   13.290639]     # test_unwind_flags:  [irq    000000001fdafc38] unwindme_func1+0x22/0x30
+[   13.290659]     # test_unwind_flags:  [irq    000000001fdafc50] unwindme_timer_fn+0x44/0x60
+[   13.290678]     # test_unwind_flags:  [irq    000000001fdafc80] call_timer_fn+0x3a/0x1e0
+[   13.290697]     # test_unwind_flags:  [irq    000000001fdafcc8] __run_timers+0x2c8/0x3c8
+[   13.290716]     # test_unwind_flags:  [irq    000000001fdafd98] __run_timer_base+0x64/0xb0
+[   13.290736]     # test_unwind_flags:  [irq    000000001fdafdd0] run_timer_softirq+0x40/0x70
+[   13.290755]     # test_unwind_flags:  [irq    000000001fdafde8] handle_softirqs+0x194/0x470
+[   13.290775]     # test_unwind_flags:  [irq    000000001fdafe98] irq_exit_rcu+0xe2/0x108
+[   13.290795]     # test_unwind_flags:  [task   000003ffff65b958] do_ext_irq+0xd6/0x2a0
+[   13.290815]     # test_unwind_flags:  [task   000003ffff65b9f8] ext_int_handler+0xec/0x118
+[   13.290899]     # test_unwind_flags:  [task   000003ffff65bb60] arch_cpu_idle+0xcc/0xd8
+[   13.290924]     # test_unwind_flags: 
+[   13.291454]     # test_unwind_flags: EXPECTATION FAILED at arch/s390/lib/test_unwind.c:505
+[   13.291454]     Expected 0 == test_unwind_irq(&u), but
+[   13.291454]         test_unwind_irq(&u) == -22 (0xffffffffffffffea)
+[   13.294527]     # test_unwind_flags: unwind state reliable but addr is 0
+[   13.294685]     # test_unwind_flags:  [irq    000000001fdafbc0] unwindme_func3+0x2c/0x38
+[   13.294716]     # test_unwind_flags:  [irq    000000001fdafbd8] unwindme_func2+0xdc/0xf0
+[   13.294846]     # test_unwind_flags:  [irq    000000001fdafc38] unwindme_func1+0x22/0x30
+[   13.294895]     # test_unwind_flags:  [irq    000000001fdafc50] unwindme_timer_fn+0x44/0x60
+[   13.294921]     # test_unwind_flags:  [irq    000000001fdafc80] call_timer_fn+0x3a/0x1e0
+[   13.294946]     # test_unwind_flags:  [irq    000000001fdafcc8] __run_timers+0x2c8/0x3c8
+[   13.294970]     # test_unwind_flags:  [irq    000000001fdafd98] __run_timer_base+0x64/0xb0
+[   13.295340]     # test_unwind_flags:  [irq    000000001fdafdd0] run_timer_softirq+0x40/0x70
+[   13.295421]     # test_unwind_flags:  [irq    000000001fdafde8] handle_softirqs+0x194/0x470
+[   13.295467]     # test_unwind_flags:  [irq    000000001fdafe98] irq_exit_rcu+0xe2/0x108
+[   13.295508]     # test_unwind_flags:  [task   000003ffff65b958] do_ext_irq+0xd6/0x2a0
+[   13.295549]     # test_unwind_flags:  [task   000003ffff65b9f8] ext_int_handler+0xec/0x118
+[   13.295590]     # test_unwind_flags:  [task   000003ffff65bb60] arch_cpu_idle+0xcc/0xd8
+[   13.295627]     # test_unwind_flags: 
+[   13.296417]     # test_unwind_flags: EXPECTATION FAILED at arch/s390/lib/test_unwind.c:505
+[   13.296417]     Expected 0 == test_unwind_irq(&u), but
+[   13.296417]         test_unwind_irq(&u) == -22 (0xffffffffffffffea)
+[   13.301746]     # test_unwind_flags: unwind state reliable but addr is 0
+[   13.301870]     # test_unwind_flags:  [irq    000000001fdaf9e8] unwindme_func4+0x136/0x408
+[   13.301911]     # test_unwind_flags: ([irq    000000001fdaf9e8] unwindme_func4+0x166/0x408)
+[   13.301945]     # test_unwind_flags:  [irq    000000001fdafbc0] unwindme_func3+0x2c/0x38
+[   13.301979]     # test_unwind_flags:  [irq    000000001fdafbd8] unwindme_func2+0xdc/0xf0
+[   13.302013]     # test_unwind_flags:  [irq    000000001fdafc38] unwindme_func1+0x22/0x30
+[   13.302046]     # test_unwind_flags:  [irq    000000001fdafc50] unwindme_timer_fn+0x44/0x60
+[   13.302080]     # test_unwind_flags:  [irq    000000001fdafc80] call_timer_fn+0x3a/0x1e0
+[   13.302114]     # test_unwind_flags:  [irq    000000001fdafcc8] __run_timers+0x2c8/0x3c8
+[   13.302147]     # test_unwind_flags:  [irq    000000001fdafd98] __run_timer_base+0x64/0xb0
+[   13.302277]     # test_unwind_flags:  [irq    000000001fdafdd0] run_timer_softirq+0x40/0x70
+[   13.302326]     # test_unwind_flags:  [irq    000000001fdafde8] handle_softirqs+0x194/0x470
+[   13.302366]     # test_unwind_flags:  [irq    000000001fdafe98] irq_exit_rcu+0xe2/0x108
+[   13.302405]     # test_unwind_flags:  [task   000003ffff65b958] do_ext_irq+0xd6/0x2a0
+[   13.302444]     # test_unwind_flags:  [task   000003ffff65b9f8] ext_int_handler+0xec/0x118
+[   13.302483]     # test_unwind_flags:  [task   000003ffff65bb60] arch_cpu_idle+0xcc/0xd8
+[   13.302520]     # test_unwind_flags: 
+[   13.303120]     # test_unwind_flags: EXPECTATION FAILED at arch/s390/lib/test_unwind.c:505
+[   13.303120]     Expected 0 == test_unwind_irq(&u), but
+[   13.303120]         test_unwind_irq(&u) == -22 (0xffffffffffffffea)
+[   13.307630]     # test_unwind_flags: unwind state reliable but addr is 0
+[   13.307701]     # test_unwind_flags:  [irq    000000001fdafbc0] unwindme_func3+0x2c/0x38
+[   13.307726]     # test_unwind_flags:  [irq    000000001fdafbd8] unwindme_func2+0xdc/0xf0
+[   13.307746]     # test_unwind_flags:  [irq    000000001fdafc38] unwindme_func1+0x22/0x30
+[   13.307769]     # test_unwind_flags:  [irq    000000001fdafc50] unwindme_timer_fn+0x44/0x60
+[   13.307789]     # test_unwind_flags:  [irq    000000001fdafc80] call_timer_fn+0x3a/0x1e0
+[   13.307808]     # test_unwind_flags:  [irq    000000001fdafcc8] __run_timers+0x2c8/0x3c8
+[   13.307827]     # test_unwind_flags:  [irq    000000001fdafd98] __run_timer_base+0x64/0xb0
+[   13.307846]     # test_unwind_flags:  [irq    000000001fdafdd0] run_timer_softirq+0x40/0x70
+[   13.307865]     # test_unwind_flags:  [irq    000000001fdafde8] handle_softirqs+0x194/0x470
+[   13.307884]     # test_unwind_flags:  [irq    000000001fdafe98] irq_exit_rcu+0xe2/0x108
+[   13.307903]     # test_unwind_flags:  [task   000003ffff65b958] do_ext_irq+0xd6/0x2a0
+[   13.307922]     # test_unwind_flags:  [task   000003ffff65b9f8] ext_int_handler+0xec/0x118
+[   13.307941]     # test_unwind_flags:  [task   000003ffff65bb60] arch_cpu_idle+0xcc/0xd8
+[   13.307958]     # test_unwind_flags: 
+[   13.308186]     # test_unwind_flags: EXPECTATION FAILED at arch/s390/lib/test_unwind.c:505
+[   13.308186]     Expected 0 == test_unwind_irq(&u), but
+[   13.308186]         test_unwind_irq(&u) == -22 (0xffffffffffffffea)
+[   13.311500]     # test_unwind_flags: unwind state reliable but addr is 0
+[   13.311566]     # test_unwind_flags:  [irq    000000001fdafbd8] unwindme_func2+0xdc/0xf0
+[   13.311670]     # test_unwind_flags:  [irq    000000001fdafc38] unwindme_func1+0x22/0x30
+[   13.311698]     # test_unwind_flags:  [irq    000000001fdafc50] unwindme_timer_fn+0x44/0x60
+[   13.311723]     # test_unwind_flags:  [irq    000000001fdafc80] call_timer_fn+0x3a/0x1e0
+[   13.311746]     # test_unwind_flags:  [irq    000000001fdafcc8] __run_timers+0x2c8/0x3c8
+[   13.311771]     # test_unwind_flags:  [irq    000000001fdafd98] __run_timer_base+0x64/0xb0
+[   13.311795]     # test_unwind_flags:  [irq    000000001fdafdd0] run_timer_softirq+0x40/0x70
+[   13.311844]     # test_unwind_flags:  [irq    000000001fdafde8] handle_softirqs+0x194/0x470
+[   13.311868]     # test_unwind_flags:  [irq    000000001fdafe98] irq_exit_rcu+0xe2/0x108
+[   13.311892]     # test_unwind_flags:  [task   000003ffff65b958] do_ext_irq+0xd6/0x2a0
+[   13.311916]     # test_unwind_flags:  [task   000003ffff65b9f8] ext_int_handler+0xec/0x118
+[   13.311940]     # test_unwind_flags:  [task   000003ffff65bb60] arch_cpu_idle+0xcc/0xd8
+[   13.311962]     # test_unwind_flags: 
+[   13.312367]     # test_unwind_flags: EXPECTATION FAILED at arch/s390/lib/test_unwind.c:505
+[   13.312367]     Expected 0 == test_unwind_irq(&u), but
+[   13.312367]         test_unwind_irq(&u) == -22 (0xffffffffffffffea)
+[   13.316503]     # test_unwind_flags: unwind state reliable but addr is 0
+[   13.316578]     # test_unwind_flags:  [irq    000000001fdafbd8] unwindme_func2+0xdc/0xf0
+[   13.316603]     # test_unwind_flags:  [irq    000000001fdafc38] unwindme_func1+0x22/0x30
+[   13.316622]     # test_unwind_flags:  [irq    000000001fdafc50] unwindme_timer_fn+0x44/0x60
+[   13.316641]     # test_unwind_flags:  [irq    000000001fdafc80] call_timer_fn+0x3a/0x1e0
+[   13.316660]     # test_unwind_flags:  [irq    000000001fdafcc8] __run_timers+0x2c8/0x3c8
+[   13.316679]     # test_unwind_flags:  [irq    000000001fdafd98] __run_timer_base+0x64/0xb0
+[   13.316698]     # test_unwind_flags:  [irq    000000001fdafdd0] run_timer_softirq+0x40/0x70
+[   13.316718]     # test_unwind_flags:  [irq    000000001fdafde8] handle_softirqs+0x194/0x470
+[   13.316739]     # test_unwind_flags:  [irq    000000001fdafe98] irq_exit_rcu+0xe2/0x108
+[   13.316758]     # test_unwind_flags:  [task   000003ffff65b958] do_ext_irq+0xd6/0x2a0
+[   13.316777]     # test_unwind_flags:  [task   000003ffff65b9f8] ext_int_handler+0xec/0x118
+[   13.316795]     # test_unwind_flags:  [task   000003ffff65bb60] arch_cpu_idle+0xcc/0xd8
+[   13.316812]     # test_unwind_flags: 
+[   13.317073]     # test_unwind_flags: EXPECTATION FAILED at arch/s390/lib/test_unwind.c:505
+[   13.317073]     Expected 0 == test_unwind_irq(&u), but
+[   13.317073]         test_unwind_irq(&u) == -22 (0xffffffffffffffea)
+[   13.320527]     # test_unwind_flags: unwind state reliable but addr is 0
+[   13.320592]     # test_unwind_flags:  [nodat  000000001fdabe98] unwindme_func2+0x8c/0xf0
+[   13.320616]     # test_unwind_flags:  [irq    000000001fdafc38] unwindme_func1+0x22/0x30
+[   13.320635]     # test_unwind_flags:  [irq    000000001fdafc50] unwindme_timer_fn+0x44/0x60
+[   13.320655]     # test_unwind_flags:  [irq    000000001fdafc80] call_timer_fn+0x3a/0x1e0
+[   13.320674]     # test_unwind_flags:  [irq    000000001fdafcc8] __run_timers+0x2c8/0x3c8
+[   13.320693]     # test_unwind_flags:  [irq    000000001fdafd98] __run_timer_base+0x64/0xb0
+[   13.320712]     # test_unwind_flags:  [irq    000000001fdafdd0] run_timer_softirq+0x40/0x70
+[   13.320731]     # test_unwind_flags:  [irq    000000001fdafde8] handle_softirqs+0x194/0x470
+[   13.320813]     # test_unwind_flags:  [irq    000000001fdafe98] irq_exit_rcu+0xe2/0x108
+[   13.320838]     # test_unwind_flags:  [task   000003ffff65b958] do_ext_irq+0xd6/0x2a0
+[   13.320862]     # test_unwind_flags:  [task   000003ffff65b9f8] ext_int_handler+0xec/0x118
+[   13.320897]     # test_unwind_flags:  [task   000003ffff65bb60] arch_cpu_idle+0xcc/0xd8
+[   13.320918]     # test_unwind_flags: 
+[   13.321344]     # test_unwind_flags: EXPECTATION FAILED at arch/s390/lib/test_unwind.c:505
+[   13.321344]     Expected 0 == test_unwind_irq(&u), but
+[   13.321344]         test_unwind_irq(&u) == -22 (0xffffffffffffffea)
+V3-START jfd=00000003 mfd=00000004 map=84100000
+[   14.494057] Unable to handle kernel pointer dereference in virtual kernel address space
+[   14.494138] Failing address: 000003fefdd83000 TEID: 000003fefdd83803 ESOP-2 FSI
+[   14.494276] Fault in home space mode while using kernel ASCE.
+[   14.494369] AS:0000000004690007 R3:0000000000000024 
+[   14.494650] Oops: 003b ilc:1 [#1]SMP 
+[   14.495021] CPU: 0 UID: 0 PID: 1 Comm: init Tainted: G                 N   7.4.0-gc55ffa551fea #1 PREEMPT(lazy) 
+[   14.495130] Tainted: [N]=TEST
+[   14.495155] Hardware name: QEMU 3906 QEMU (KVM/Linux)
+[   14.495285] Krnl PSW : 0704c00180000000 000003fefdd83f50 (0x3fefdd83f50)
+[   14.495396]            R:0 T:1 IO:1 EX:1 Key:0 M:1 W:0 P:0 AS:3 CC:0 PM:0 RI:0 EA:3
+[   14.495445] Krnl GPRS: 0000000000000000 0000037ffcc039b0 0000000000000000 5a5a1234c0ffee11
+[   14.495502]            000003ffff69e058 0000037ffcc03c10 0000037ffcc03c14 0000000000c2b300
+[   14.495528]            00000000000003a8 0000000000750000 0000037ffcccd000 0000000000000001
+[   14.495553]            0000000000000000 0000037ffcccd058 000003fffe69b464 0000037ffcc039b0
+[   14.495702] Krnl Code: Bad PSW.
+[   14.495743] Call Trace:
+[   14.495782]  [<000003fefdd83f50>] 0x3fefdd83f50 
+[   14.495817] ([<000003fffe69b464>] bpf_test_run+0x214/0x410)
+[   14.495852]  [<000003fffe69c3fa>] bpf_prog_test_run_skb+0x2ca/0xa20 
+[   14.495878]  [<000003fffd06e772>] __sys_bpf+0xdd2/0x11d0 
+[   14.495906]  [<000003fffd06f164>] __s390x_sys_bpf+0x64/0xc0 
+[   14.495930]  [<000003fffeb6e346>] __do_syscall+0x17e/0x4c8 
+[   14.495957]  [<000003fffeb7e46a>] system_call+0x72/0x90 
+[   14.495988] Last Breaking-Event-Address:
+[   14.496007]  [<000003ff7cce261c>] bpf_prog_d464af3bbf4af2b3+0x7c/0xb0
+[   14.496336] Kernel panic - not syncing: Fatal exception in interrupt
+rc=0
