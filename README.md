@@ -9,7 +9,7 @@ but that are not JIT miscompilations --- a truncation in the kernel's MIPS
 --- are [listed separately](#other-bpf-fixes). The numbering below matches Table II
 of the accompanying paper.
 
-**All of them are posted; none is merged** (2026-12-30). A BPF maintainer declined the series; the MIPS atomics fix was posted separately, to the linux-mips list.
+**All of them are posted; none is merged** (2026-12-30). The eBPF maintainers declined the series; the MIPS atomics fix was posted separately, to the linux-mips list.
 
 | # | Arch | Bug | Fixes | Upstream |
 |---|------|-----|-------|----------|
