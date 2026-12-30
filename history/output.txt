@@ -1,0 +1,110 @@
+revision 204d9a62039b, back-end directories: 12
+commits touching the back ends: 1366; with a Fixes: tag: 333
+fixes that change more than one back end in one commit: 10
+candidate pairs: 12 by citation, 28 by subject
+    9496832b824a 2026-11-10 ['loongarch'] LoongArch: BPF: Make arena support depend on 128-bit cmpxchg 
+       536b523b4073 2026-09-02 ['riscv'] bpf, riscv: Make arena support depend on ZACAS
+    eb71f5c433e1 2025-12-31 ['loongarch'] LoongArch: BPF: Zero-extend bpf_tail_call() index 
+       16338a9b3ac3 2018-02-23 ['arm64'] bpf, arm64: fix out of bounds access in tail call
+    eb71f5c433e1 2025-12-31 ['loongarch'] LoongArch: BPF: Zero-extend bpf_tail_call() index 
+       90caccdd8cc0 2017-10-03 ['x86'] bpf: fix bpf_tail_call() x64 JIT
+    189e5deb944a 2025-12-04 ['arm64'] bpf, arm64: Do not audit capability check in do_jit() 
+       881a9c9cb785 2025-10-21 ['x86'] bpf: Do not audit capability check in do_jit()
+    73c359d1d356 2024-11-22 ['loongarch'] LoongArch: BPF: Sign-extend return values 
+       2f1b0d3d7331 2023-10-04 ['riscv'] riscv, bpf: Sign-extend return values
+    1732ebc4a261 2024-01-23 ['riscv'] riscv, bpf: Fix unpredictable kernel crash about RV64 struct_ops 
+       2cd3e3772e41 2023-12-15 ['x86'] x86/cfi,bpf: Fix bpf_struct_ops CFI
+    32f6865c7aa3 2020-09-17 ['arm64'] arm64: bpf: Fix branch offset in JIT 
+       7c2e988f400e 2019-07-30 ['x86'] bpf: fix x64 JIT code generation for jmp to 1st insn
+    d269176e766c 2018-02-26 ['powerpc'] bpf, ppc64: fix out of bounds access in tail call 
+       16338a9b3ac3 2018-02-23 ['arm64'] bpf, arm64: fix out of bounds access in tail call
+    16338a9b3ac3 2018-02-23 ['arm64'] bpf, arm64: fix out of bounds access in tail call 
+       90caccdd8cc0 2017-10-03 ['x86'] bpf: fix bpf_tail_call() x64 JIT
+    091f02483df7 2018-01-13 ['arm'] ARM: net: bpf: clarify tail_call index 
+       90caccdd8cc0 2017-10-03 ['x86'] bpf: fix bpf_tail_call() x64 JIT
+    b0a0c2566f28 2017-08-04 ['s390'] bpf, s390: fix jit branch offset related to ldimm64 
+       ddc665a4bb4b 2017-05-02 ['arm64'] bpf, arm64: fix jit branch offset related to ldimm64
+    e3bf4c61da80 2017-05-01 ['sparc'] sparc64: Fix BPF JIT wrt. branches and ldimm64 instructions. 
+       8eee539ddea0 2015-06-25 ['arm64'] arm64: bpf: fix out-of-bounds read in bpf2a64_offset()
+    67ab1a331481 2026-10-27 ['loongarch'] LoongArch: BPF: Fix stack arguments for indirect trampolines 
+       b4a1ecae94ae 2026-09-30 ['riscv'] bpf, riscv: Fix stack-passed arguments for indirect trampolines
+    67ab1a331481 2026-10-27 ['loongarch'] LoongArch: BPF: Fix stack arguments for indirect trampolines 
+       50de1c47a41d 2026-08-13 ['arm64'] bpf, arm64: Fix stack-passed arguments for indirect trampolines
+    67ab1a331481 2026-10-27 ['loongarch'] LoongArch: BPF: Fix stack arguments for indirect trampolines 
+       596824de8c10 2026-08-08 ['x86'] bpf, x86: Fix stack-passed arguments for indirect trampolines
+    b4a1ecae94ae 2026-09-30 ['riscv'] bpf, riscv: Fix stack-passed arguments for indirect trampolines 
+       50de1c47a41d 2026-08-13 ['arm64'] bpf, arm64: Fix stack-passed arguments for indirect trampolines
+    b4a1ecae94ae 2026-09-30 ['riscv'] bpf, riscv: Fix stack-passed arguments for indirect trampolines 
+       596824de8c10 2026-08-08 ['x86'] bpf, x86: Fix stack-passed arguments for indirect trampolines
+    50de1c47a41d 2026-08-13 ['arm64'] bpf, arm64: Fix stack-passed arguments for indirect trampolines 
+       596824de8c10 2026-08-08 ['x86'] bpf, x86: Fix stack-passed arguments for indirect trampolines
+    cc3e12330599 2026-08-11 ['s390'] bpf, s390: Clear fetch destination on faulting arena atomic 
+       ea3f20cb5918 2026-08-11 ['arm64'] bpf, arm64: Clear fetch destination on faulting arena atomic
+    cc3e12330599 2026-08-11 ['s390'] bpf, s390: Clear fetch destination on faulting arena atomic 
+       cf92a108601a 2026-08-11 ['x86'] bpf, x86: Clear fetch destination on faulting arena atomic
+    cc3e12330599 2026-08-11 ['s390'] bpf, s390: Clear fetch destination on faulting arena atomic 
+       1519f488e8ce 2026-08-11 ['riscv'] bpf, riscv: Clear fetch destination on faulting arena atomic
+    ea3f20cb5918 2026-08-11 ['arm64'] bpf, arm64: Clear fetch destination on faulting arena atomic 
+       cf92a108601a 2026-08-11 ['x86'] bpf, x86: Clear fetch destination on faulting arena atomic
+    ea3f20cb5918 2026-08-11 ['arm64'] bpf, arm64: Clear fetch destination on faulting arena atomic 
+       1519f488e8ce 2026-08-11 ['riscv'] bpf, riscv: Clear fetch destination on faulting arena atomic
+    cf92a108601a 2026-08-11 ['x86'] bpf, x86: Clear fetch destination on faulting arena atomic 
+       1519f488e8ce 2026-08-11 ['riscv'] bpf, riscv: Clear fetch destination on faulting arena atomic
+    af22d273aa1f 2026-08-06 ['arm64'] bpf, arm64: Fix exception table metadata for arena load-acquire 
+       4cf8def58b77 2026-08-06 ['x86'] bpf, x86: Fix exception table metadata for arena load-acquire
+    47e20d4b3da9 2026-07-24 ['loongarch'] LoongArch: BPF: Fix memory leak in bpf_jit_free() 
+       369e4635d048 2026-07-08 ['riscv'] riscv, bpf: Fix memory leak in bpf_jit_free
+    0379d10f09bc 2026-06-25 ['loongarch'] LoongArch: BPF: Fix off-by-one error in tail call 
+       745abfaa9eaf 2020-04-20 ['riscv'] bpf, riscv: Fix tail call count off by one in RV32 BPF JIT
+    46ee1342b887 2026-04-13 ['riscv'] bpf, riscv: Remove redundant bpf_flush_icache() after pack allocator finalize 
+       42f18ae53011 2026-04-13 ['arm64'] bpf, arm64: Remove redundant bpf_flush_icache() after pack allocator finalize
+    189e5deb944a 2025-12-04 ['arm64'] bpf, arm64: Do not audit capability check in do_jit() 
+       881a9c9cb785 2025-10-21 ['x86'] bpf: Do not audit capability check in do_jit()
+    8b51b11b3d81 2025-10-02 ['loongarch'] LoongArch: BPF: Sign-extend struct ops return values properly 
+       fd2e08128944 2025-09-08 ['riscv'] riscv, bpf: Sign extend struct ops return values properly
+    c0fcc955ff82 2025-08-05 ['loongarch'] LoongArch: BPF: Fix the tailcall hierarchy 
+       66ff4d61dc12 2024-07-14 ['arm64'] bpf, arm64: Fix tailcall hierarchy
+    c0fcc955ff82 2025-08-05 ['loongarch'] LoongArch: BPF: Fix the tailcall hierarchy 
+       116e04ba1459 2024-07-14 ['x86'] bpf, x64: Fix tailcall hierarchy
+    73c359d1d356 2024-11-22 ['loongarch'] LoongArch: BPF: Sign-extend return values 
+       2f1b0d3d7331 2023-10-04 ['riscv'] riscv, bpf: Sign-extend return values
+    66ff4d61dc12 2024-07-14 ['arm64'] bpf, arm64: Fix tailcall hierarchy 
+       116e04ba1459 2024-07-14 ['x86'] bpf, x64: Fix tailcall hierarchy
+    10541b374aa0 2024-04-16 ['riscv'] riscv, bpf: Fix incorrect runtime stats 
+       dc7d7447b56b 2024-04-16 ['arm64'] bpf, arm64: Fix incorrect runtime stats
+    e49e6f6db04e 2019-12-09 ['mips'] bpf, mips: Limit to 33 tail calls 
+       96bc4432f5ad 2019-12-09 ['riscv'] bpf, riscv: Limit to 33 tail calls
+    d269176e766c 2018-02-26 ['powerpc'] bpf, ppc64: fix out of bounds access in tail call 
+       16338a9b3ac3 2018-02-23 ['arm64'] bpf, arm64: fix out of bounds access in tail call
+    87338c8e2cbb 2017-12-14 ['powerpc'] bpf, ppc64: do not reload skb pointers in non-skb context 
+       6d59b7dbf72e 2017-12-14 ['s390'] bpf, s390x: do not reload skb pointers in non-skb context
+    b0a0c2566f28 2017-08-04 ['s390'] bpf, s390: fix jit branch offset related to ldimm64 
+       ddc665a4bb4b 2017-05-02 ['arm64'] bpf, arm64: fix jit branch offset related to ldimm64
+    e84d2f8d2ae3 2014-05-14 ['s390'] net: filter: s390: fix JIT address randomization 
+       773cd38f40b8 2014-05-13 ['x86'] net: filter: x86: fix JIT address randomization
+
+first fix   chain      back ends  last fix    span(days)  found  title / back ends in order
+2014-05-13  random         2      2014-05-14       1      S      JIT address randomization [x86,s390]
+2017-05-01  ldimm64        3      2017-08-04      95      CRS    Branch offset across a 64-bit immediate load [sparc,arm64,s390]
+2017-10-03  index          5      2025-12-31    3011      CR     Tail-call index is 32 bits [x86,arm64,powerpc,s390,loongarch]
+2017-12-14  skbreload      2      2017-12-14       0      S      skb pointers reloaded in non-skb context [powerpc,s390]
+2019-02-15  retsext        3      2024-11-22    2107      CR     Sign-extend 32-bit return values [mips,riscv,loongarch]
+2019-06-28  shift0         2      2020-04-08     285      R      64-bit shift by zero on a 32-bit CPU [x86,arm]
+2019-07-30  firstinsn      2      2020-09-17     415      C      Branch to the first instruction [x86,arm64]
+2019-12-09  limit33        2      2020-04-20     133      RS     Tail-call limit is 33 [mips,riscv]
+2024-04-16  stats          2      2024-04-16       0      S      Incorrect runtime stats [riscv,arm64]
+2024-07-14  hierarchy      3      2025-08-05     387      S      Tail-call hierarchy [x86,arm64,loongarch]
+2025-09-08  structops      2      2025-10-02      24      S      Sign-extend struct_ops return values [riscv,loongarch]
+2025-10-21  audit          2      2025-12-04      44      C      Capability check must not be audited [x86,arm64]
+2026-02-17  emptyslot      3      2026-06-25     128      R      Empty slot must not spend the tail-call limit [s390,powerpc,loongarch]
+2026-04-13  icache         2      2026-04-13       0      S      Redundant icache flush [riscv,arm64]
+2026-07-08  jitfree        2      2026-07-24      16      S      Memory leak in bpf_jit_free [riscv,loongarch]
+2026-08-06  extable        2      2026-08-06       0      S      Exception table for arena load-acquire [arm64,x86]
+2026-08-08  stackargs      4      2026-10-27      80      S      Stack-passed arguments for indirect trampolines [x86,arm64,riscv,loongarch]
+2026-08-11  fetchdst       4      2026-08-11       0      S      Fetch destination on a faulting arena atomic [s390,arm64,x86,riscv]
+2026-09-02  arena          2      2026-11-10      69      C      Arena needs a wide compare-and-swap [riscv,loongarch]
+
+chains: 19; member commits: 51, of which 50 carry a Fixes: tag (15.0% of the 333 tagged fixes)
+chains completed within 30 days: 8; chains that took longer: 11
+delays from the first fix to each later back end: n=31, median 44 days, max 3011 days
+delays over 30 days: n=16, median 144.5 days, mean 592 days

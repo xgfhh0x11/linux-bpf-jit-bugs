@@ -1,0 +1,54 @@
+# chain	title	commit	found_by
+# found_by: C = the later commit cites the earlier one; S = subjects match after the
+# architecture prefix is removed; R = matched by reading the two commit messages.
+index	Tail-call index is 32 bits	90caccdd8cc0	C
+index	Tail-call index is 32 bits	16338a9b3ac3	C
+index	Tail-call index is 32 bits	d269176e766c	C
+index	Tail-call index is 32 bits	91b4db5313a2	R
+index	Tail-call index is 32 bits	eb71f5c433e1	C
+emptyslot	Empty slot must not spend the tail-call limit	e4094d56c559	R
+emptyslot	Empty slot must not spend the tail-call limit	521bd39d9d28	R
+emptyslot	Empty slot must not spend the tail-call limit	0379d10f09bc	R
+limit33	Tail-call limit is 33	e49e6f6db04e	S
+limit33	Tail-call limit is 33	96bc4432f5ad	S
+limit33	Tail-call limit is 33	745abfaa9eaf	R
+shift0	64-bit shift by zero on a 32-bit CPU	6fa632e719ee	R
+shift0	64-bit shift by zero on a 32-bit CPU	68a8357ec15b	R
+shift0	64-bit shift by zero on a 32-bit CPU	bb9562cf5c67	R
+ldimm64	Branch offset across a 64-bit immediate load	e3bf4c61da80	R
+ldimm64	Branch offset across a 64-bit immediate load	ddc665a4bb4b	S
+ldimm64	Branch offset across a 64-bit immediate load	b0a0c2566f28	C
+firstinsn	Branch to the first instruction	7c2e988f400e	C
+firstinsn	Branch to the first instruction	32f6865c7aa3	C
+retsext	Sign-extend 32-bit return values	13443154f6ca	R
+retsext	Sign-extend 32-bit return values	2f1b0d3d7331	C
+retsext	Sign-extend 32-bit return values	73c359d1d356	C
+structops	Sign-extend struct_ops return values	fd2e08128944	S
+structops	Sign-extend struct_ops return values	8b51b11b3d81	S
+hierarchy	Tail-call hierarchy	116e04ba1459	S
+hierarchy	Tail-call hierarchy	66ff4d61dc12	S
+hierarchy	Tail-call hierarchy	c0fcc955ff82	S
+audit	Capability check must not be audited	881a9c9cb785	C
+audit	Capability check must not be audited	189e5deb944a	C
+arena	Arena needs a wide compare-and-swap	536b523b4073	C
+arena	Arena needs a wide compare-and-swap	9496832b824a	C
+jitfree	Memory leak in bpf_jit_free	369e4635d048	S
+jitfree	Memory leak in bpf_jit_free	47e20d4b3da9	S
+stackargs	Stack-passed arguments for indirect trampolines	596824de8c10	S
+stackargs	Stack-passed arguments for indirect trampolines	50de1c47a41d	S
+stackargs	Stack-passed arguments for indirect trampolines	b4a1ecae94ae	S
+stackargs	Stack-passed arguments for indirect trampolines	67ab1a331481	S
+random	JIT address randomization	773cd38f40b8	S
+random	JIT address randomization	e84d2f8d2ae3	S
+skbreload	skb pointers reloaded in non-skb context	87338c8e2cbb	S
+skbreload	skb pointers reloaded in non-skb context	6d59b7dbf72e	S
+stats	Incorrect runtime stats	10541b374aa0	S
+stats	Incorrect runtime stats	dc7d7447b56b	S
+icache	Redundant icache flush	46ee1342b887	S
+icache	Redundant icache flush	42f18ae53011	S
+extable	Exception table for arena load-acquire	af22d273aa1f	S
+extable	Exception table for arena load-acquire	4cf8def58b77	S
+fetchdst	Fetch destination on a faulting arena atomic	cc3e12330599	S
+fetchdst	Fetch destination on a faulting arena atomic	ea3f20cb5918	S
+fetchdst	Fetch destination on a faulting arena atomic	cf92a108601a	S
+fetchdst	Fetch destination on a faulting arena atomic	1519f488e8ce	S

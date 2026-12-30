@@ -8,12 +8,16 @@ taxonomy of the paper *Fixed Once, Broken Elsewhere* (12 cases).
 The kernel already has a shared test of this kind: `jit_insns` in
 `tools/testing/selftests/bpf/prog_tests/`. Since October 2026 it checks shift
 counts at and above the width, and since November 2026 tail call indexes with the
-upper 32 bits set. It is part of `test_progs`, which needs libbpf, BTF and a full
+upper 32 bits set. Two older tests of the same suite ask related questions: a
+`runtime/jit` case has passed an index above 32 bits since February 2018, and
+`tailcalls/tailcall_3` has made one tail call into an empty slot before counting
+to 33 since February 2026. All of them are part of `test_progs`, which needs libbpf, BTF and a full
 userspace, and BPF CI runs it on x86-64, arm64 and s390x only, so it does not run
 on any of the eight back ends in this repository. These programs differ in two
-ways: they need only a C compiler and the kernel UAPI headers, and they have two
-cases that `jit_insns` does not: 33 tail calls into an empty slot before a real
-one, and a 64-bit shift with dst == src where the high word is not zero. This is
+ways: they need only a C compiler and the kernel UAPI headers, and they have one
+case that no in-tree test has, a 64-bit shift with dst == src where the high word
+is not zero, and a stricter form of one that exists: 33 tail calls into an empty
+slot before a real one, where `tailcall_3` makes one. This is
 "Lesson 5" of the paper: a shared test helps only where it is run.
 
 They use raw `bpf()` syscalls (no libbpf) and build with host gcc and the
@@ -56,7 +60,7 @@ that drove the original investigation.
 
 ## Relation to the kernel tree
 
-The two cases above could be added to `jit_insns`. That was not proposed
+The two cases above could be added to the in-tree tests. That was not proposed
 upstream. To build these programs inside `tools/testing/selftests/bpf/` as they
 are, copy the `.c` files there and add to that directory's Makefile:
 

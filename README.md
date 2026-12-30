@@ -92,6 +92,14 @@ The same tests found nothing on m68k, riscv64 and s390x. The logs, and the two
 emulator versions that were needed to tell an s390x guest crash under QEMU 6.2
 from a JIT defect, are in [`no-finding`](no-finding/).
 
+## History
+
+[`history`](history/) measures the same pattern in the kernel's git history: of
+333 fixes to the BPF JIT back ends, 51 belong to 19 chains in which the same
+defect was fixed in more than one back end. Eleven chains took more than 30 days;
+the longest, the 32-bit tail call index, took 3011 days. The script and the list
+of chains are there.
+
 ## Layout
 
 Each directory has a README, the patch as posted, `SHA256SUMS.txt` and, except for

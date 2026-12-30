@@ -3,6 +3,8 @@
 The kfunc reads `opts->netns_id` once to decide whether to take a reference on a network namespace and again to decide whether to drop it. `opts` can be a BPF map value, so another CPU or user space can change it in between. One order drops a reference that was never taken, the other leaks one. The patch reads every input field once.
 
 The conntrack kfuncs had the same bug, fixed in `fdeba03fea78`. That fix did not cover xfrm.
+The conntrack bug is CVE-2026-74715 (scored 7.8 by the kernel CNA and 4.7 by Red Hat).
+The xfrm bug has the same mechanism and needs the same privileges; it has no CVE.
 
 ## Reproducer
 
