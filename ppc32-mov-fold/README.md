@@ -10,7 +10,12 @@ the ALU is a jump target, when the ALU's source register is its destination
 the MOV is sign-extending.
 
 The register then holds a value the verifier does not track, so a bound the
-verifier established may not hold at run time.
+verifier established may not hold at run time. This was demonstrated on a kernel
+built with KASAN: with the same program and kernel and only `bpf_jit_enable`
+toggled, the interpreter returns a bounded value and does not fault, while the
+JITed program reads about 2^29 bytes out of bounds and the kernel faults in the
+KASAN shadow, its program counter inside the JITed code. This result was
+reported to the upstream thread; only the demonstrator is held (see Reproducer).
 
 ## Impact
 On real powerpc32 hardware (P2020/e500v2, reported by Josef Schlehofer) the
