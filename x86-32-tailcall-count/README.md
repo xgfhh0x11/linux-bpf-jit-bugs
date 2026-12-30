@@ -30,7 +30,7 @@ loaded twice per program); `arch.h` provides the i386 syscall glue. Built with a
 
 ## Status
 
-Under review, not merged:
+Posted, not merged:
 [PATCH bpf](https://lore.kernel.org/bpf/20261230000301.1772995-1-utkuerol71@gmail.com/)
 
 Fixes: `03f5781be2c7`

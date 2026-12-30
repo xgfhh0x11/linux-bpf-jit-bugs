@@ -12,6 +12,6 @@ The test programs are in [`../harness`](../harness).
 
 ## Status
 
-Under review, not merged: [PATCH](https://lore.kernel.org/linux-mips/20261229224315.1656672-1-utkuerol71@gmail.com/)
+Posted, not merged: [PATCH](https://lore.kernel.org/linux-mips/20261229224315.1656672-1-utkuerol71@gmail.com/)
 
 Fixes: `a38ee6bb14a4`

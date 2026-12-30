@@ -18,6 +18,6 @@ Three boots on QEMU mac99/G4, `pmac32_defconfig` + BPF JIT, base `204d9a62039b`:
 never differed. Boot logs: `../ppc64-shift-mask/evidence/ppc32_before_boot*.log`.
 
 ## Status
-Submitted upstream (v3 2/2), tested by Josef Schlehofer, under review:
+Submitted upstream (v3 2/2), tested by Josef Schlehofer, not merged:
 https://lore.kernel.org/bpf/20261229001500.742424-1-utkuerol71@gmail.com/
 Fixes: `51c66ad849a7`

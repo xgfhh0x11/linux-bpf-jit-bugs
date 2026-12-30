@@ -12,6 +12,6 @@ The test programs are in [`../harness`](../harness).
 
 ## Status
 
-Under review, not merged: [2/2](https://lore.kernel.org/bpf/20261229223656.1655556-1-utkuerol71@gmail.com/)
+Posted, not merged: [2/2](https://lore.kernel.org/bpf/20261229223656.1655556-1-utkuerol71@gmail.com/)
 
 Fixes: `7a12b5031c6b`

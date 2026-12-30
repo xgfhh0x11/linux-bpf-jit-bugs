@@ -31,11 +31,13 @@ QEMU-KVM, three-way:
   2,000,000 iterations: no splat, clean exit.
 
 So the bug appears only with the concurrent flip, and the fix closes it. The
-build machine name was replaced in the logs. Loading a program that calls the
+kernel halts at the `refcount_t` underflow (`CONFIG_BUG_ON_DATA_CORRUPTION`), so
+what is shown is the corrupted reference count that precedes a use-after-free, not
+an access to freed memory. The build machine name was replaced in the logs. Loading a program that calls the
 kfunc needs privileges (`CAP_BPF` and `CAP_NET_ADMIN`).
 
 ## Status
 
-Under review, not merged: [PATCH bpf](https://lore.kernel.org/bpf/20261229233225.1738174-1-utkuerol71@gmail.com/), with a [reproduction follow-up](https://lore.kernel.org/bpf/20261230001716.1777119-1-utkuerol71@gmail.com/)
+Posted, not merged: [PATCH bpf](https://lore.kernel.org/bpf/20261229233225.1738174-1-utkuerol71@gmail.com/), with a [reproduction follow-up](https://lore.kernel.org/bpf/20261230001716.1777119-1-utkuerol71@gmail.com/)
 
 Fixes: `8f0ec8c68175`

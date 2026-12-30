@@ -1,13 +1,15 @@
 # Linux BPF JIT miscompilations
 
-20 fixes for cases where a Linux BPF JIT computes a different result than the
-eBPF interpreter, on 32-bit and less common 64-bit architectures. One of them,
-`mips-atomic64-fetch`, is a bug in the kernel's MIPS atomics that the same tests
-found. This repository collects the fixes, evidence and test programs, which are
-otherwise spread over many mailing list threads. One more BPF fix, which is not
-about a JIT, is [listed separately](#other-bpf-fixes).
+19 fixes for cases where a Linux BPF JIT computes a different result than the
+eBPF interpreter, on 32-bit and less common 64-bit architectures. This repository
+collects the fixes, evidence and test programs, which are otherwise spread over
+many mailing list threads. Two more BPF-related fixes that the same tests found,
+but that are not JIT miscompilations --- a truncation in the kernel's MIPS
+`atomic64_fetch_*()` and a network-namespace reference imbalance in an xfrm kfunc
+--- are [listed separately](#other-bpf-fixes). The numbering below matches Table II
+of the accompanying paper.
 
-**All of them are posted and under review. None is merged yet** (2026-12-30).
+**All of them are posted; none is merged** (2026-12-30). A BPF maintainer declined the series; the MIPS atomics fix was posted separately, to the linux-mips list.
 
 | # | Arch | Bug | Fixes | Upstream |
 |---|------|-----|-------|----------|
@@ -26,22 +28,26 @@ about a JIT, is [listed separately](#other-bpf-fixes).
 | 13 | mips32 | [tail call to an empty slot uses up the tail call limit](mips32-tailcall-count/) | `eb63cfcd2ee8` | [v2](https://lore.kernel.org/bpf/20261229194206.1132404-1-utkuerol71@gmail.com/) |
 | 14 | mips32 | [64-bit shift with dst == src](mips32-shift64-same-reg/) | `eb63cfcd2ee8` | [1/2](https://lore.kernel.org/bpf/20261229223714.1655609-1-utkuerol71@gmail.com/) |
 | 15 | mips64 | [failed tail calls (empty slot or bad index) use up the tail call limit](mips64-tailcall-count/) | `fbc802de6b10` | [PATCH bpf](https://lore.kernel.org/bpf/20261229193316.1130140-1-utkuerol71@gmail.com/) |
-| 16 | mips64 | [`atomic64_fetch_*()` return only 32 bits (kernel-wide, not a JIT bug)](mips-atomic64-fetch/) | `a38ee6bb14a4` | [PATCH](https://lore.kernel.org/linux-mips/20261229224315.1656672-1-utkuerol71@gmail.com/) |
-| 17 | mips64 | [tail call index compared as 64 bits](mips64-tailcall-index/) | `fbc802de6b10` | [2/2](https://lore.kernel.org/bpf/20261229223714.1655609-1-utkuerol71@gmail.com/) |
-| 18 | sparc64 | [tail call to an empty slot uses up the tail call limit](sparc64-tailcall-count/) | `7a12b5031c6b` | [PATCH bpf](https://lore.kernel.org/bpf/20261229193418.1130257-1-utkuerol71@gmail.com/) |
-| 19 | sparc64 | [tail call index compared as 64 bits](sparc64-tailcall-index/) | `7a12b5031c6b` | [2/2](https://lore.kernel.org/bpf/20261229223656.1655556-1-utkuerol71@gmail.com/) |
-| 20 | sparc64 | [immediate of a 64-bit store not sign extended](sparc64-store-imm/) | `7a12b5031c6b` | [1/2](https://lore.kernel.org/bpf/20261229223656.1655556-1-utkuerol71@gmail.com/) |
+| 16 | mips64 | [tail call index compared as 64 bits](mips64-tailcall-index/) | `fbc802de6b10` | [2/2](https://lore.kernel.org/bpf/20261229223714.1655609-1-utkuerol71@gmail.com/) |
+| 17 | sparc64 | [tail call to an empty slot uses up the tail call limit](sparc64-tailcall-count/) | `7a12b5031c6b` | [PATCH bpf](https://lore.kernel.org/bpf/20261229193418.1130257-1-utkuerol71@gmail.com/) |
+| 18 | sparc64 | [tail call index compared as 64 bits](sparc64-tailcall-index/) | `7a12b5031c6b` | [2/2](https://lore.kernel.org/bpf/20261229223656.1655556-1-utkuerol71@gmail.com/) |
+| 19 | sparc64 | [immediate of a 64-bit store not sign extended](sparc64-store-imm/) | `7a12b5031c6b` | [1/2](https://lore.kernel.org/bpf/20261229223656.1655556-1-utkuerol71@gmail.com/) |
 
 The `Fixes` column is the commit that each patch blames, not a merge.
 
 ## Other BPF fixes
 
-| # | Area | Bug | Fixes | Upstream |
-|---|------|-----|-------|----------|
-| 21 | xfrm kfunc | [network namespace reference imbalance in `bpf_xdp_get_xfrm_state()`](xfrm-kfunc-netns/) | `8f0ec8c68175` | [PATCH bpf](https://lore.kernel.org/bpf/20261229233225.1738174-1-utkuerol71@gmail.com/) |
+Two defects that the same interpreter-vs-JIT tests surfaced, neither of them a JIT
+miscompilation (sections VI-D and VI-B of the paper):
 
-This one was found by reading the source and then reproduced on a KASAN kernel
-(see [xfrm-kfunc-netns](xfrm-kfunc-netns/)).
+| Area | Bug | Fixes | Upstream |
+|------|-----|-------|----------|
+| MIPS atomics | [`atomic64_fetch_*()` return only 32 bits (kernel-wide)](mips-atomic64-fetch/) | `a38ee6bb14a4` | [PATCH](https://lore.kernel.org/linux-mips/20261229224315.1656672-1-utkuerol71@gmail.com/) |
+| xfrm kfunc | [network namespace reference imbalance in `bpf_xdp_get_xfrm_state()`](xfrm-kfunc-netns/) | `8f0ec8c68175` | [PATCH bpf](https://lore.kernel.org/bpf/20261229233225.1738174-1-utkuerol71@gmail.com/) |
+
+The MIPS atomics bug is in shared code the interpreter calls; it gave wrong
+Landlock domain IDs with clang. The xfrm imbalance was found by reading the source
+and then reproduced on a KASAN kernel. See each directory for the evidence.
 
 ## Kinds of bugs
 
@@ -68,8 +74,9 @@ from classic BPF (`SO_ATTACH_FILTER`, seccomp) without privileges.
 ## Layout
 
 Each directory has a README, the patch as posted, `SHA256SUMS.txt` and, except for
-`ppc32-mov-fold`, `ppc32-shift-mask` and `xfrm-kfunc-netns`, logs from before and
-after the fix. Shared test programs are in [`harness`](harness/); a prototype in-tree-style
+`ppc32-mov-fold` and `ppc32-shift-mask`, logs from before and after the fix. The
+`ppc32-shift-mask` logs are bundled with `ppc64-shift-mask` (the same v3 series);
+`ppc32-mov-fold` is source-only, its demonstrator withheld until the fix merges. Shared test programs are in [`harness`](harness/); a prototype in-tree-style
 conformance test, runnable with host gcc, is in [`kselftest`](kselftest/). All
 results are from QEMU unless a README says otherwise. The name of the build machine
 was replaced in the logs added on 2026-12-30.

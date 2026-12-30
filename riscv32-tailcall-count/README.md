@@ -12,6 +12,6 @@ See `repro/`.
 
 ## Status
 
-Under review, not merged: [v3](https://lore.kernel.org/bpf/20261229193303.1130041-1-utkuerol71@gmail.com/)
+Posted, not merged: [v3](https://lore.kernel.org/bpf/20261229193303.1130041-1-utkuerol71@gmail.com/)
 
 Fixes: `ebf7f6f0a6cd`

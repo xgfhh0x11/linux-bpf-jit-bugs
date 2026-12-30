@@ -61,5 +61,5 @@ base `204d9a62039b`, built with `LLVM=-20`.
   (`evidence/shift64_after_v2.log`, `evidence/shift32_after_v2.log`).
 
 ## Status
-Submitted upstream (v2), under review:
+Submitted upstream (v2), not merged:
 https://lore.kernel.org/bpf/20261229125922.860042-1-utkuerol71@gmail.com/

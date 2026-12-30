@@ -12,6 +12,6 @@ See `repro/`.
 
 ## Status
 
-Under review, not merged: [PATCH bpf](https://lore.kernel.org/bpf/20261229193418.1130257-1-utkuerol71@gmail.com/)
+Posted, not merged: [PATCH bpf](https://lore.kernel.org/bpf/20261229193418.1130257-1-utkuerol71@gmail.com/)
 
 Fixes: `7a12b5031c6b`

@@ -12,6 +12,6 @@ See `repro/`.
 
 ## Status
 
-Under review, not merged: [PATCH bpf (list search)](https://lore.kernel.org/bpf/?q=s%3Ariscv+s%3AMask+s%3Ashift+s%3AALU64)
+Posted, not merged: [PATCH bpf (list search)](https://lore.kernel.org/bpf/?q=s%3Ariscv+s%3AMask+s%3Ashift+s%3AALU64)
 
 Fixes: `5f316b65e99f`
