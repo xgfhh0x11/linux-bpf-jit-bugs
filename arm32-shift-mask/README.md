@@ -60,6 +60,17 @@ base `204d9a62039b`, built with `LLVM=-20`.
   32-bit battery all report 0 mismatch
   (`evidence/shift64_after_v2.log`, `evidence/shift32_after_v2.log`).
 
+## History of the rule
+
+This JIT was not wrong when it was written. Until 2021 a shift by a count at or
+above the width was implementation-defined in BPF, and the JITs emitted the plain
+machine instruction. The interpreter has masked the count since June 2021
+(`28131e9d9333`), the kernel's ISA document has defined the mask since May 2023
+(`8819495a754e`), and RFC 9669 has required it since October 2024. The JITs were
+not changed at any of these steps. The s390 JIT was fixed in October 2026
+(`4d8c247f1a21`); this patch does the same here. The `Fixes:` tag names the commit
+that added the code, which was written before the rule.
+
 ## Status
 Submitted upstream (v2), not merged:
 https://lore.kernel.org/bpf/20261229125922.860042-1-utkuerol71@gmail.com/

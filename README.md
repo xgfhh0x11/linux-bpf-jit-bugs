@@ -53,7 +53,11 @@ and then reproduced on a KASAN kernel. See each directory for the evidence.
 
 - **Shift count not masked.** RFC 9669 section 4.1 masks the count of a shift by
   register with 31 or 63. Several CPUs use more bits of the count, and the JITs
-  emitted the plain instruction.
+  emitted the plain instruction. These five JITs were written between 2016 and
+  March 2021, when a larger count was still implementation-defined: the
+  interpreter has masked it since June 2021 (`28131e9d9333`) and RFC 9669 has
+  required it since October 2024. They do not conform to the RFC today, but they
+  were not wrong when written. The other four kinds were wrong from the start.
 - **Shift count overwritten.** On 32-bit CPUs a 64-bit shift takes several
   instructions. With dst == src, writing the low word first destroys the count.
 - **Tail call limit.** A tail call that fails must not count towards the limit of

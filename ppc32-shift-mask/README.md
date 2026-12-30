@@ -22,6 +22,17 @@ never differed. Boot logs before the fix:
 `SUMMARY ALU32 diff=0/78 ALU64 diff=0/78 interp_vs_rfc=0 errors=0`. The name of
 the build machine was replaced in these six logs.
 
+## History of the rule
+
+This JIT was not wrong when it was written. Until 2021 a shift by a count at or
+above the width was implementation-defined in BPF, and the JITs emitted the plain
+machine instruction. The interpreter has masked the count since June 2021
+(`28131e9d9333`), the kernel's ISA document has defined the mask since May 2023
+(`8819495a754e`), and RFC 9669 has required it since October 2024. The JITs were
+not changed at any of these steps. The s390 JIT was fixed in October 2026
+(`4d8c247f1a21`); this patch does the same here. The `Fixes:` tag names the commit
+that added the code, which was written before the rule.
+
 ## Status
 Submitted upstream (v3 2/2), tested by Josef Schlehofer, not merged:
 https://lore.kernel.org/bpf/20261229001500.742424-1-utkuerol71@gmail.com/
