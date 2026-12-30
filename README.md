@@ -69,7 +69,8 @@ from classic BPF (`SO_ATTACH_FILTER`, seccomp) without privileges.
 
 Each directory has a README, the patch as posted, `SHA256SUMS.txt` and, except for
 `ppc32-mov-fold`, `ppc32-shift-mask` and `xfrm-kfunc-netns`, logs from before and
-after the fix. Shared test programs are in [`harness`](harness/). All
+after the fix. Shared test programs are in [`harness`](harness/); a prototype in-tree-style
+conformance test, runnable with host gcc, is in [`kselftest`](kselftest/). All
 results are from QEMU unless a README says otherwise. The name of the build machine
 was replaced in the logs added on 2026-12-30.
 
