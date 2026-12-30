@@ -92,6 +92,12 @@ The same tests found nothing on m68k, riscv64 and s390x. The logs, and the two
 emulator versions that were needed to tell an s390x guest crash under QEMU 6.2
 from a JIT defect, are in [`no-finding`](no-finding/).
 
+## Positive control
+
+[`positive-control`](positive-control/) shows that the harness can fail on the
+three back ends where it found nothing: each JIT was broken in two known ways
+(on s390x by reverting two real fixes) and every mutant was caught.
+
 ## The in-tree tests on an affected back end
 
 [`in-tree-tests`](in-tree-tests/) has the kernel's own tests run on powerpc64,

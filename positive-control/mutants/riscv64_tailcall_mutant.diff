@@ -1,0 +1,24 @@
+diff --git a/arch/riscv/net/bpf_jit_comp64.c b/arch/riscv/net/bpf_jit_comp64.c
+index 7d15617aee1b..374aa7083b4f 100644
+--- a/arch/riscv/net/bpf_jit_comp64.c
++++ b/arch/riscv/net/bpf_jit_comp64.c
+@@ -380,6 +380,9 @@ static int emit_bpf_tail_call(int insn, struct rv_jit_context *ctx)
+ 	off = ninsns_rvoff(tc_ninsn - (ctx->ninsns - start_insn));
+ 	emit_branch(BPF_JSLT, RV_REG_TCC, RV_REG_ZERO, off, ctx);
+ 
++	/* store updated TCC back to stack */
++	emit_sd(RV_REG_SP, ctx->tcc_offset, RV_REG_TCC, ctx);
++
+ 	/* prog = array->ptrs[index];
+ 	 * if (!prog)
+ 	 *     goto out;
+@@ -392,9 +395,6 @@ static int emit_bpf_tail_call(int insn, struct rv_jit_context *ctx)
+ 	off = ninsns_rvoff(tc_ninsn - (ctx->ninsns - start_insn));
+ 	emit_branch(BPF_JEQ, RV_REG_T2, RV_REG_ZERO, off, ctx);
+ 
+-	/* store updated TCC back to stack */
+-	emit_sd(RV_REG_SP, ctx->tcc_offset, RV_REG_TCC, ctx);
+-
+ 	/* goto *(prog->bpf_func + RV_TAILCALL_OFFSET); */
+ 	off = offsetof(struct bpf_prog, bpf_func);
+ 	if (is_12b_check(off, insn))

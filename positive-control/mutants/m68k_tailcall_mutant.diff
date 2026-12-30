@@ -1,0 +1,26 @@
+diff --git a/arch/m68k/net/bpf_jit_comp.c b/arch/m68k/net/bpf_jit_comp.c
+index 2b17d20daae8..7ac922f9c6f8 100644
+--- a/arch/m68k/net/bpf_jit_comp.c
++++ b/arch/m68k/net/bpf_jit_comp.c
+@@ -1158,6 +1158,10 @@ static void emit_tail_call(const struct bpf_insn *insn, struct jit_ctx *ctx)
+ 	jmp_out_2 = ctx->idx;
+ 	emit_16(ctx, 0);
+ 
++	emit_16(ctx, 0x5383);					/* subq.l #1, %d3 */
++	emit_16(ctx, 0x2d43);					/* move.l %d3, d16(%fp) */
++	emit_16(ctx, (u16)STACK_OFFSET(BPF_TC_LO));
++
+ 	emit_16(ctx, 0xd482);					/* add.l %d2, %d2 */
+ 	emit_16(ctx, 0xd482);					/* add.l %d2, %d2 */
+ 	emit_16(ctx, 0x43e8);					/* lea d16(%a0), %a1 */
+@@ -1172,10 +1176,6 @@ static void emit_tail_call(const struct bpf_insn *insn, struct jit_ctx *ctx)
+ 	jmp_out_3 = ctx->idx;
+ 	emit_16(ctx, 0);
+ 
+-	emit_16(ctx, 0x5383);					/* subq.l #1, %d3 */
+-	emit_16(ctx, 0x2d43);					/* move.l %d3, d16(%fp) */
+-	emit_16(ctx, (u16)STACK_OFFSET(BPF_TC_LO));
+-
+ 	emit_16(ctx, 0x2068);					/* movea.l d16(%a0), %a0 */
+ 	emit_16(ctx, offsetof(struct bpf_prog, bpf_func));
+ 

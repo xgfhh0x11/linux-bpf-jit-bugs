@@ -1,0 +1,13 @@
+diff --git a/arch/m68k/net/bpf_jit_comp.c b/arch/m68k/net/bpf_jit_comp.c
+index 2b17d20daae8..067387bdc339 100644
+--- a/arch/m68k/net/bpf_jit_comp.c
++++ b/arch/m68k/net/bpf_jit_comp.c
+@@ -330,7 +330,7 @@ static void emit_alu32_x(const struct bpf_insn *insn, struct jit_ctx *ctx)
+ 			emit_16(ctx, 0x2000 | (count_reg << 9) | s_reg); /* move.l src, count */
+ 
+ 		emit_16(ctx, 0x0280 | count_reg);		/* andi.l #imm, count */
+-		emit_32(ctx, 0x1f);
++		emit_32(ctx, 0x3f);
+ 
+ 		if (BPF_OP(insn->code) == BPF_LSH)
+ 			emit_16(ctx, 0xe1a8 | (count_reg << 9) | d_reg); /* lsl.l count, dst */
