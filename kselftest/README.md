@@ -2,10 +2,19 @@
 
 Small, self-contained TAP tests that encode the specification rules the JITs
 have gotten wrong, so the rule -- not a one-architecture patch -- is what gets
-checked. This is the concrete form of "Lesson 5" in the paper *Fixed Once,
-Broken Elsewhere*: a shared, architecture-independent conformance test that any
-back end, including ones not yet written, is checked against. Together the three
-programs cover all five divergence families in the paper's taxonomy (12 cases).
+checked. Together the three programs cover all five divergence families in the
+taxonomy of the paper *Fixed Once, Broken Elsewhere* (12 cases).
+
+The kernel already has a shared test of this kind: `jit_insns` in
+`tools/testing/selftests/bpf/prog_tests/`. Since October 2026 it checks shift
+counts at and above the width, and since November 2026 tail call indexes with the
+upper 32 bits set. It is part of `test_progs`, which needs libbpf, BTF and a full
+userspace, and BPF CI runs it on x86-64, arm64 and s390x only, so it does not run
+on any of the eight back ends in this repository. These programs differ in two
+ways: they need only a C compiler and the kernel UAPI headers, and they have two
+cases that `jit_insns` does not: 33 tail calls into an empty slot before a real
+one, and a 64-bit shift with dst == src where the high word is not zero. This is
+"Lesson 5" of the paper: a shared test helps only where it is run.
 
 They use raw `bpf()` syscalls (no libbpf) and build with host gcc and the
 kernel UAPI headers:
@@ -45,16 +54,17 @@ checking the active JIT against the spec and says so. The full differential over
 every back end runs under QEMU; see `../harness/` for the freestanding runner
 that drove the original investigation.
 
-## Dropping into the kernel tree
+## Relation to the kernel tree
 
-To run these inside `tools/testing/selftests/bpf/`, copy the `.c` files there
-and add to that directory's Makefile:
+The two cases above could be added to `jit_insns`. That was not proposed
+upstream. To build these programs inside `tools/testing/selftests/bpf/` as they
+are, copy the `.c` files there and add to that directory's Makefile:
 
     TEST_GEN_PROGS += jit_conformance tailcall_conformance extend_conformance
 
 They need no bpf-object (`*.bpf.c`) build step, since the test programs are
-emitted as raw instructions in C. The remaining polish is to register them under
-the kselftest TAP harness (`kselftest.h`) instead of printing TAP directly.
+emitted as raw instructions in C. They print TAP directly and do not use
+`kselftest.h`.
 
 ## Status
 

@@ -99,6 +99,12 @@ conformance test, runnable with host gcc, is in [`kselftest`](kselftest/). All
 results are from QEMU unless a README says otherwise. The name of the build machine
 was replaced in the logs added on 2026-12-30 and later.
 
+## Acknowledgment
+
+An AI system (Claude, Anthropic) assisted with the code, the experiments and the
+editing of the text in this repository. The author designed the study, verified
+the results and is responsible for the content.
+
 ## Archive
 
 Snapshots of this repository are archived on Zenodo. This DOI always leads to the
