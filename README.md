@@ -92,6 +92,14 @@ The same tests found nothing on m68k, riscv64 and s390x. The logs, and the two
 emulator versions that were needed to tell an s390x guest crash under QEMU 6.2
 from a JIT defect, are in [`no-finding`](no-finding/).
 
+## The in-tree tests on an affected back end
+
+[`in-tree-tests`](in-tree-tests/) has the kernel's own tests run on powerpc64,
+where BPF CI does not run them. `jit_insns/shift_counts` fails on the unpatched
+kernel (336 checks) and passes with the fix. The same run found one more defect,
+a sign-extending 32-bit load at an unaligned offset; a fix is there and has not
+been sent upstream.
+
 ## History
 
 [`history`](history/) measures the same pattern in the kernel's git history: of

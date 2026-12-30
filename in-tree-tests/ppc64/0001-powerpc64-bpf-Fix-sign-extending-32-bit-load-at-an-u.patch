@@ -1,0 +1,81 @@
+From 8e70d049e4e194ebf5ac3839dc79d6fc88b76914 Mon Sep 17 00:00:00 2001
+From: Utku Erol <utkuerol71@gmail.com>
+Date: Wed, 30 Dec 2026 23:45:58 +0300
+Subject: [PATCH] powerpc64/bpf: Fix sign-extending 32-bit load at an unaligned
+ offset
+
+A sign-extending 32-bit load, BPF_LDX | BPF_MEMSX | BPF_W, is emitted as
+lwa. lwa is a DS-form instruction: its displacement is a multiple of 4,
+and PPC_RAW_LWA() masks the offset with 0xfffc. With an offset that is
+not a multiple of 4 the JIT therefore loads from the offset rounded down,
+so
+
+  r0 = *(s32 *)(r1 + 13)
+
+reads the word at r1 + 12. The interpreter reads it at r1 + 13.
+
+The 64-bit load has the same constraint and already uses the indexed
+form when the offset is unaligned. Do the same here with lwax, and count
+the extra instruction in the branch over a BPF_PROBE_MEMSX load.
+
+Found with the jit_insns/ldst_offsets selftest, which fails for the
+offsets 13, 127, 255, 257, -13, -129 and -257 and passes with this
+change.
+
+Fixes: 717756c9c8dd ("powerpc64/bpf: jit support for sign extended load")
+Signed-off-by: Utku Erol <utkuerol71@gmail.com>
+---
+ arch/powerpc/include/asm/ppc-opcode.h |  1 +
+ arch/powerpc/net/bpf_jit_comp64.c     | 15 ++++++++++++---
+ 2 files changed, 13 insertions(+), 3 deletions(-)
+
+diff --git a/arch/powerpc/include/asm/ppc-opcode.h b/arch/powerpc/include/asm/ppc-opcode.h
+index 55ca49d18319..791547670b73 100644
+--- a/arch/powerpc/include/asm/ppc-opcode.h
++++ b/arch/powerpc/include/asm/ppc-opcode.h
+@@ -474,6 +474,7 @@
+ #define PPC_RAW_LD(r, base, i)		(0xe8000000 | ___PPC_RT(r) | ___PPC_RA(base) | IMM_DS(i))
+ #define PPC_RAW_LWA(r, base, i)		(0xe8000002 | ___PPC_RT(r) | ___PPC_RA(base) | IMM_DS(i))
+ #define PPC_RAW_LWZ(r, base, i)		(0x80000000 | ___PPC_RT(r) | ___PPC_RA(base) | IMM_L(i))
++#define PPC_RAW_LWAX(t, a, b)		(0x7c0002aa | ___PPC_RT(t) | ___PPC_RA(a) | ___PPC_RB(b))
+ #define PPC_RAW_LWZX(t, a, b)		(0x7c00002e | ___PPC_RT(t) | ___PPC_RA(a) | ___PPC_RB(b))
+ #define PPC_RAW_STD(r, base, i)		(0xf8000000 | ___PPC_RS(r) | ___PPC_RA(base) | IMM_DS(i))
+ #define PPC_RAW_STDCX(s, a, b)		(0x7c0001ad | ___PPC_RS(s) | ___PPC_RA(a) | ___PPC_RB(b))
+diff --git a/arch/powerpc/net/bpf_jit_comp64.c b/arch/powerpc/net/bpf_jit_comp64.c
+index d56dfc7d5dfb..c536b6d5d660 100644
+--- a/arch/powerpc/net/bpf_jit_comp64.c
++++ b/arch/powerpc/net/bpf_jit_comp64.c
+@@ -1521,10 +1521,13 @@ int bpf_jit_build_body(struct bpf_prog *fp, u32 *image, u32 *fimage, struct code
+ 				PPC_BCC_SHORT(COND_GT, (ctx->idx + 3) * 4);
+ 				EMIT(PPC_RAW_LI(dst_reg, 0));
+ 				/*
+-				 * Check if 'off' is word aligned for BPF_DW, because
+-				 * we might generate two instructions.
++				 * Check if 'off' is word aligned for BPF_DW and for the
++				 * sign-extending BPF_W, because we might generate two
++				 * instructions.
+ 				 */
+ 				if ((BPF_SIZE(code) == BPF_DW && (off & 3)) ||
++				    (BPF_SIZE(code) == BPF_W && (off & 3) &&
++				     BPF_MODE(code) == BPF_PROBE_MEMSX) ||
+ 				    (BPF_SIZE(code) == BPF_B &&
+ 				     BPF_MODE(code) == BPF_PROBE_MEMSX) ||
+ 				    (BPF_SIZE(code) == BPF_B && BPF_MODE(code) == BPF_MEMSX))
+@@ -1543,7 +1546,13 @@ int bpf_jit_build_body(struct bpf_prog *fp, u32 *image, u32 *fimage, struct code
+ 					EMIT(PPC_RAW_LHA(dst_reg, src_reg, off));
+ 					break;
+ 				case BPF_W:
+-					EMIT(PPC_RAW_LWA(dst_reg, src_reg, off));
++					/* lwa is a DS-form instruction like ld */
++					if (off % 4) {
++						EMIT(PPC_RAW_LI(tmp1_reg, off));
++						EMIT(PPC_RAW_LWAX(dst_reg, src_reg, tmp1_reg));
++					} else {
++						EMIT(PPC_RAW_LWA(dst_reg, src_reg, off));
++					}
+ 					break;
+ 				}
+ 			} else {
+-- 
+2.34.1
+
