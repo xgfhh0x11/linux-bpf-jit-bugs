@@ -6,9 +6,11 @@ paragraph of the paper (Section IX). The test programs are in
 [`../harness`](../harness).
 
 A clean run says something about the cases that were tried, not that the JIT
-conforms. Each log is one boot under QEMU. No kernel known to be broken exists for
-these three back ends, so the tests were not shown to fail there; the same test
-source does fail on the eight affected back ends.
+conforms. Each log is one boot under QEMU. The five test images were booted twice
+more on each back end, with the same result; those logs are in `<arch>/repeat/`
+(riscv64 with the default CPU, s390x with the default kernel under QEMU 10.2.4).
+That the tests are able to fail on these three back ends is shown in
+[`../positive-control`](../positive-control).
 
 ## What ran
 

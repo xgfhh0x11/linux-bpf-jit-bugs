@@ -98,13 +98,15 @@ from a JIT defect, are in [`no-finding`](no-finding/).
 three back ends where it found nothing: each JIT was broken in two known ways
 (on s390x by reverting two real fixes) and every mutant was caught.
 
-## The in-tree tests on an affected back end
+## The in-tree tests on two affected back ends
 
-[`in-tree-tests`](in-tree-tests/) has the kernel's own tests run on powerpc64,
-where BPF CI does not run them. `jit_insns/shift_counts` fails on the unpatched
-kernel (336 checks) and passes with the fix. The same run found one more defect,
-a sign-extending 32-bit load at an unaligned offset; a fix is there and has not
-been sent upstream.
+[`in-tree-tests`](in-tree-tests/) has the kernel's own tests run on powerpc64
+and mips64, where BPF CI does not run them. On powerpc64
+`jit_insns/shift_counts` fails on the unpatched kernel (336 checks) and passes
+with the fix. On mips64 `tailcalls/tailcall_3` and a `runtime/jit` case from
+2018 fail on the unpatched kernel and pass with the two fixes. The powerpc64 run
+also found one more defect, a sign-extending 32-bit load at an unaligned offset;
+a fix is there and has not been sent upstream.
 
 ## History
 

@@ -17,7 +17,7 @@ The exact changes are in `mutants/` as diffs against `204d9a62039b`.
 
 ## Result
 
-One boot per kernel. "Shift" is the number of mismatching runs of the shift
+Three boots per kernel, with the same result each time. "Shift" is the number of mismatching runs of the shift
 battery (150 programs, 132600 runs). "Tail call" is the number of bad cases among
 the 102 tail call cases.
 
@@ -39,7 +39,7 @@ changed, so the count is lower.
 
 ## Files and method
 
-- `logs/<arch>_<kernel>_<test>.log` -- 18 console logs. The line `V3-TOTAL ...
+- `logs/<arch>_<kernel>_<test>_boot<n>.log` -- 54 console logs. The line `V3-TOTAL ...
   MISMATCH=` (hex) gives the shift result and `AT-TOTAL ... tc_bad_cases=` (hex)
   the tail call result. Carriage returns were removed.
 - The test images are the ones of [`harness`](../harness/) (`v3` and `at`).
@@ -50,7 +50,7 @@ changed, so the count is lower.
 
 ## Limits
 
-Two of the five kinds of bug were injected, and each kernel was booted once. This
+Two of the five kinds of bug were injected. This
 shows that the harness can detect these two kinds on these three back ends. It
 does not show that it would detect other bugs: it did not find the powerpc64 load
 bug in [`in-tree-tests`](../in-tree-tests/).
