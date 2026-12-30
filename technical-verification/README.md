@@ -36,9 +36,15 @@ untrusted input.
 
 ## Coverage
 
-13 scripts cover all 19 JIT divergences and the two non-JIT defects (MIPS
+13 scripts cover 18 of the 19 JIT divergences and the two non-JIT defects (MIPS
 `atomic64_fetch_*` truncation, xfrm netns imbalance). `ppc32-mov-fold` is
 deliberately omitted: its reproducer is withheld by the author (see the archive).
+
+Limits. These are models written from the patches, not the JITs themselves.
+The post-fix code is modelled only where `run_all.py` prints `fix-ok YES`; the
+tier B scripts and the tail-call counter model show the divergence only. Not
+modelled: the arm32 64-bit shifts, the riscv32 right shifts and its dst == src
+case, and the ppc32 merged-MOV case of `ppc32-shift64-same-reg`.
 
 The point: the maintainer rejected the series with no technical objection.
 These checks are a standing, reproducible rebuttal that anyone can run.

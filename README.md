@@ -73,9 +73,9 @@ from classic BPF (`SO_ATTACH_FILTER`, seccomp) without privileges.
 
 ## Independent verification
 
-[`technical-verification`](technical-verification/) has one self-contained Python
-script per defect that confirms, with no kernel, that each divergence is a real
-specification violation and not a misunderstanding. Each compares the eBPF
+[`technical-verification`](technical-verification/) has Python scripts that model
+every defect except `ppc32-mov-fold` and show, with no kernel, where the pre-fix
+behaviour differs from the eBPF reference semantics. Each compares the eBPF
 reference semantics (what the interpreter computes) against the pre-fix and
 post-fix JIT behaviour on the same input, and prints the witness; `run_all.py`
 prints a table over all of them. These corroborate the runtime QEMU/KASAN

@@ -40,7 +40,7 @@ def check():
     b_interp = run([None] * (MAX - 1) + ['valid_prog'], False)
     b_jit = run([None] * (MAX - 1) + ['valid_prog'], True)
     return dict(name='tailcall-count (6 arches)', tier='C',
-                bug_real=(interp != jitbug), fix_correct=True, ndiv=1,
+                bug_real=(interp != jitbug), fix_correct=None, ndiv=1,
                 witness="%d empty slots then a valid call: interp runs it (taken=%d), pre-fix JIT refuses it (taken=%d); at %d empties both run it (interp=%d, JIT=%d)"
                         % (MAX, interp, jitbug, MAX - 1, b_interp, b_jit))
 

@@ -1,5 +1,5 @@
 """ppc64 BPF JIT: shift by register, count not masked.
-Fixes 156d0e290e96 ("powerpc/bpf/64: Add BPF_PROBE_MEM support for JIT").
+Fixes 156d0e290e96 ("powerpc/ebpf/jit: Implement JIT compiler for extended BPF").
 
 Pre-fix emits slw/srw/sraw (6-bit count) and sld/srd/srad (7-bit count)
 straight, so a count >= the operand width zeroes the result (or sign-fills it

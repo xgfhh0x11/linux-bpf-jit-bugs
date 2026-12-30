@@ -1,5 +1,5 @@
 """arm32 BPF JIT: shift by register, count not masked (32 and 64 bits).
-Fixes 39c13c204bb1 ("ARM: net: bpf: better code generation ...").
+Fixes 39c13c204bb1 ("arm: eBPF JIT compiler").
 
 ARM shift instructions take the count from Rs[7:0], so a 32-bit count of 32
 shifts everything out and a 64-bit count is not reduced mod 64, while BPF masks

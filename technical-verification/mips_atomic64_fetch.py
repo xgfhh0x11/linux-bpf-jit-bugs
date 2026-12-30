@@ -1,5 +1,5 @@
 """MIPS atomic64_fetch_*() truncate the returned old value (Tier A, not a JIT).
-Fixes a38ee6bb14a4 ("MIPS: Loongson64: Add RS780E PCI PIC domain" era macro).
+Fixes a38ee6bb14a4 ("MIPS: atomic: Use one macro to generate 32b & 64b functions").
 
 ATOMIC_FETCH_OP() declared its temporaries as 'int' even when generating the
 atomic64 variants, so atomic64_fetch_{add,sub,and,or,xor}() returned only the

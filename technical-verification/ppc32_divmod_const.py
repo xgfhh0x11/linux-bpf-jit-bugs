@@ -1,5 +1,6 @@
 """ppc32 BPF JIT: 64-bit division/modulo by a constant (Tier B).
-Fixes 51c66ad849a7 / 8ecf3c1dab1c ("powerpc/bpf/32: ...").
+Fixes 51c66ad849a7 ("powerpc/bpf: Implement extended BPF on PPC32") and
+8ecf3c1dab1c ("powerpc/bpf/32: Fix failing test_bpf tests").
 
 BPF_ALU64 DIV/MOD by a power of two always used an arithmetic shift (srawi) and
 negated the dividend for a negative immediate -- which is neither of the two
@@ -26,7 +27,7 @@ def check():
         rows.append("%#x /u %d (=/u %#x): interp %#x, pre-fix JIT %#x -> diverges %s"
                     % (x, imm, d, ref, before, bug_real))
     return dict(name='ppc32-divmod-const', tier='B', bug_real=ok,
-                fix_correct=True, ndiv=len(CASES), witness=" | ".join(rows))
+                fix_correct=None, ndiv=len(CASES), witness=" | ".join(rows))
 
 if __name__ == '__main__':
     import json; print(json.dumps(check(), indent=2))

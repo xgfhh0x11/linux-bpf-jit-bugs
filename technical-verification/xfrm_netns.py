@@ -1,5 +1,5 @@
 """xfrm kfunc: network-namespace reference imbalance (Tier C: concurrency model).
-Fixes 8f0ec8c68175 ("bpf: Add bpf_xdp_get_xfrm_state() kfunc").
+Fixes 8f0ec8c68175 ("bpf: xfrm: Add bpf_xdp_get_xfrm_state() kfunc").
 
 bpf_xdp_get_xfrm_state() reads opts->netns_id once to decide whether to take a
 namespace reference (get gate) and again to decide whether to drop it (put gate).

@@ -33,7 +33,7 @@ def check():
         rows.append("%s (count=%d): interp %#x == documented-after %s ; pre-fix %#x != interp %s"
                     % (label, c, ref, after_ok, before, bug_real))
     return dict(name='mips32/ppc32-shift64-same-reg', tier='B', bug_real=ok,
-                fix_correct=ok, ndiv=len(CASES), witness=" | ".join(rows))
+                fix_correct=None, ndiv=len(CASES), witness=" | ".join(rows))
 
 if __name__ == '__main__':
     import json; print(json.dumps(check(), indent=2))
