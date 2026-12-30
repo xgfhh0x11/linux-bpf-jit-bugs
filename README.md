@@ -1,6 +1,6 @@
 # Linux BPF JIT miscompilations
 
-19 fixes for cases where a Linux BPF JIT computes a different result than the
+20 fixes for cases where a Linux BPF JIT computes a different result than the
 eBPF interpreter, on 32-bit and less common 64-bit architectures. One of them,
 `mips-atomic64-fetch`, is a bug in the kernel's MIPS atomics that the same tests
 found. This repository collects the fixes, evidence and test programs, which are
@@ -22,14 +22,15 @@ about a JIT, is [listed separately](#other-bpf-fixes).
 | 9 | riscv32 | [64-bit shift by register: count not masked, and overwritten when dst == src](riscv32-shift64/) | `5f316b65e99f` | [PATCH bpf (list search)](https://lore.kernel.org/bpf/?q=s%3Ariscv+s%3AMask+s%3Ashift+s%3AALU64) |
 | 10 | riscv32 | [tail call to an empty slot uses up the tail call limit](riscv32-tailcall-count/) | `ebf7f6f0a6cd` | [v3](https://lore.kernel.org/bpf/20261229193303.1130041-1-utkuerol71@gmail.com/) |
 | 11 | x86-32 | [64-bit shift by register: count not masked](x86-32-shift64/) | `03f5781be2c7` | [v3](https://lore.kernel.org/bpf/20261229174307.1031274-1-utkuerol71@gmail.com/) |
-| 12 | mips32 | [tail call to an empty slot uses up the tail call limit](mips32-tailcall-count/) | `eb63cfcd2ee8` | [v2](https://lore.kernel.org/bpf/20261229194206.1132404-1-utkuerol71@gmail.com/) |
-| 13 | mips32 | [64-bit shift with dst == src](mips32-shift64-same-reg/) | `eb63cfcd2ee8` | [1/2](https://lore.kernel.org/bpf/20261229223714.1655609-1-utkuerol71@gmail.com/) |
-| 14 | mips64 | [failed tail calls (empty slot or bad index) use up the tail call limit](mips64-tailcall-count/) | `fbc802de6b10` | [PATCH bpf](https://lore.kernel.org/bpf/20261229193316.1130140-1-utkuerol71@gmail.com/) |
-| 15 | mips64 | [`atomic64_fetch_*()` return only 32 bits (kernel-wide, not a JIT bug)](mips-atomic64-fetch/) | `a38ee6bb14a4` | [PATCH](https://lore.kernel.org/linux-mips/20261229224315.1656672-1-utkuerol71@gmail.com/) |
-| 16 | mips64 | [tail call index compared as 64 bits](mips64-tailcall-index/) | `fbc802de6b10` | [2/2](https://lore.kernel.org/bpf/20261229223714.1655609-1-utkuerol71@gmail.com/) |
-| 17 | sparc64 | [tail call to an empty slot uses up the tail call limit](sparc64-tailcall-count/) | `7a12b5031c6b` | [PATCH bpf](https://lore.kernel.org/bpf/20261229193418.1130257-1-utkuerol71@gmail.com/) |
-| 18 | sparc64 | [tail call index compared as 64 bits](sparc64-tailcall-index/) | `7a12b5031c6b` | [2/2](https://lore.kernel.org/bpf/20261229223656.1655556-1-utkuerol71@gmail.com/) |
-| 19 | sparc64 | [immediate of a 64-bit store not sign extended](sparc64-store-imm/) | `7a12b5031c6b` | [1/2](https://lore.kernel.org/bpf/20261229223656.1655556-1-utkuerol71@gmail.com/) |
+| 12 | x86-32 | [tail call to an empty slot uses up the tail call limit](x86-32-tailcall-count/) | `03f5781be2c7` | [PATCH bpf](https://lore.kernel.org/bpf/20261230000301.1772995-1-utkuerol71@gmail.com/) |
+| 13 | mips32 | [tail call to an empty slot uses up the tail call limit](mips32-tailcall-count/) | `eb63cfcd2ee8` | [v2](https://lore.kernel.org/bpf/20261229194206.1132404-1-utkuerol71@gmail.com/) |
+| 14 | mips32 | [64-bit shift with dst == src](mips32-shift64-same-reg/) | `eb63cfcd2ee8` | [1/2](https://lore.kernel.org/bpf/20261229223714.1655609-1-utkuerol71@gmail.com/) |
+| 15 | mips64 | [failed tail calls (empty slot or bad index) use up the tail call limit](mips64-tailcall-count/) | `fbc802de6b10` | [PATCH bpf](https://lore.kernel.org/bpf/20261229193316.1130140-1-utkuerol71@gmail.com/) |
+| 16 | mips64 | [`atomic64_fetch_*()` return only 32 bits (kernel-wide, not a JIT bug)](mips-atomic64-fetch/) | `a38ee6bb14a4` | [PATCH](https://lore.kernel.org/linux-mips/20261229224315.1656672-1-utkuerol71@gmail.com/) |
+| 17 | mips64 | [tail call index compared as 64 bits](mips64-tailcall-index/) | `fbc802de6b10` | [2/2](https://lore.kernel.org/bpf/20261229223714.1655609-1-utkuerol71@gmail.com/) |
+| 18 | sparc64 | [tail call to an empty slot uses up the tail call limit](sparc64-tailcall-count/) | `7a12b5031c6b` | [PATCH bpf](https://lore.kernel.org/bpf/20261229193418.1130257-1-utkuerol71@gmail.com/) |
+| 19 | sparc64 | [tail call index compared as 64 bits](sparc64-tailcall-index/) | `7a12b5031c6b` | [2/2](https://lore.kernel.org/bpf/20261229223656.1655556-1-utkuerol71@gmail.com/) |
+| 20 | sparc64 | [immediate of a 64-bit store not sign extended](sparc64-store-imm/) | `7a12b5031c6b` | [1/2](https://lore.kernel.org/bpf/20261229223656.1655556-1-utkuerol71@gmail.com/) |
 
 The `Fixes` column is the commit that each patch blames, not a merge.
 
@@ -37,7 +38,7 @@ The `Fixes` column is the commit that each patch blames, not a merge.
 
 | # | Area | Bug | Fixes | Upstream |
 |---|------|-----|-------|----------|
-| 20 | xfrm kfunc | [network namespace reference imbalance in `bpf_xdp_get_xfrm_state()`](xfrm-kfunc-netns/) | `8f0ec8c68175` | [PATCH bpf](https://lore.kernel.org/bpf/20261229233225.1738174-1-utkuerol71@gmail.com/) |
+| 21 | xfrm kfunc | [network namespace reference imbalance in `bpf_xdp_get_xfrm_state()`](xfrm-kfunc-netns/) | `8f0ec8c68175` | [PATCH bpf](https://lore.kernel.org/bpf/20261229233225.1738174-1-utkuerol71@gmail.com/) |
 
 This one was found by reading the source and has not been reproduced on a running
 kernel.

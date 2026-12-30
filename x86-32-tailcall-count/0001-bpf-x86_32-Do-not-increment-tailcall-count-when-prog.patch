@@ -1,0 +1,84 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Utku Erol <utkuerol71@gmail.com>
+Date: Wed, 30 Dec 2026 03:00:00 +0300
+Subject: [PATCH bpf] bpf, x86_32: Do not increment tailcall count when prog is NULL
+
+The JIT stores the incremented tail_call_cnt before it checks the prog
+array slot for NULL, so a tail call to an empty slot uses up one of the
+MAX_TAIL_CALL_CNT tail calls although nothing was called. The interpreter
+stopped doing that in commit 3733f4be2870 ("bpf: Do not increment
+tailcall count when prog is NULL").
+
+As a result, a program that does 33 tail calls to an empty slot and then
+one to a populated slot reaches the target in the interpreter, but falls
+through on the JIT. The limit is reached too early, never too late.
+
+Move the increment and the store after the NULL check. The prog lookup
+only uses EAX and EDX, so the counter stays live in ECX and EBX. The
+emitted instructions are the same, only their order changes. Correct the
+register names in the comments of the moved code.
+
+Found using my test setup and fixed with AI assistance (Claude).
+Tested by comparing the JIT with the interpreter under qemu-system-i386
+with BPF_JIT=y and BPF_JIT_ALWAYS_ON=n, over three boots each. With 33, 34
+and 40 tail calls to an empty slot before the valid one, the JIT differed
+from the interpreter before and matches it after. The limit of 33
+successful tail calls is unchanged.
+
+Fixes: 03f5781be2c7 ("bpf, x86_32: add eBPF JIT compiler for ia32")
+Cc: stable@vger.kernel.org
+Signed-off-by: Utku Erol <utkuerol71@gmail.com>
+---
+ arch/x86/net/bpf_jit_comp32.c | 23 ++++++++++++-----------
+ 1 file changed, 12 insertions(+), 11 deletions(-)
+
+diff --git a/arch/x86/net/bpf_jit_comp32.c b/arch/x86/net/bpf_jit_comp32.c
+index 852baf2..0bccc97 100644
+--- a/arch/x86/net/bpf_jit_comp32.c
++++ b/arch/x86/net/bpf_jit_comp32.c
+@@ -1323,7 +1323,7 @@ static void emit_bpf_tail_call(u8 **pprog, u8 *ip)
+ 	EMIT2(IA32_JBE, jmp_label(jmp_label1, 2));
+ 
+ 	/*
+-	 * if (tail_call_cnt++ >= MAX_TAIL_CALL_CNT)
++	 * if (tail_call_cnt >= MAX_TAIL_CALL_CNT)
+ 	 *     goto out;
+ 	 */
+ 	lo = (u32)MAX_TAIL_CALL_CNT;
+@@ -1340,16 +1340,6 @@ static void emit_bpf_tail_call(u8 **pprog, u8 *ip)
+ 	/* jae out */
+ 	EMIT2(IA32_JAE, jmp_label(jmp_label1, 2));
+ 
+-	/* add eax,0x1 */
+-	EMIT3(0x83, add_1reg(0xC0, IA32_ECX), 0x01);
+-	/* adc ebx,0x0 */
+-	EMIT3(0x83, add_1reg(0xD0, IA32_EBX), 0x00);
+-
+-	/* mov dword ptr [ebp+off],eax */
+-	EMIT3(0x89, add_2reg(0x40, IA32_EBP, IA32_ECX), STACK_VAR(tcc[0]));
+-	/* mov dword ptr [ebp+off],edx */
+-	EMIT3(0x89, add_2reg(0x40, IA32_EBP, IA32_EBX), STACK_VAR(tcc[1]));
+-
+ 	/* prog = array->ptrs[index]; */
+ 	/* mov edx, [eax + edx * 4 + offsetof(...)] */
+ 	EMIT3_off32(0x8B, 0x94, 0x90, offsetof(struct bpf_array, ptrs));
+@@ -1363,6 +1353,17 @@ static void emit_bpf_tail_call(u8 **pprog, u8 *ip)
+ 	/* je out */
+ 	EMIT2(IA32_JE, jmp_label(jmp_label1, 2));
+ 
++	/* tail_call_cnt++, only once the tail call is known to succeed */
++	/* add ecx,0x1 */
++	EMIT3(0x83, add_1reg(0xC0, IA32_ECX), 0x01);
++	/* adc ebx,0x0 */
++	EMIT3(0x83, add_1reg(0xD0, IA32_EBX), 0x00);
++
++	/* mov dword ptr [ebp+off],ecx */
++	EMIT3(0x89, add_2reg(0x40, IA32_EBP, IA32_ECX), STACK_VAR(tcc[0]));
++	/* mov dword ptr [ebp+off],ebx */
++	EMIT3(0x89, add_2reg(0x40, IA32_EBP, IA32_EBX), STACK_VAR(tcc[1]));
++
+ 	/* goto *(prog->bpf_func + prologue_size); */
+ 	/* mov edx, dword ptr [edx + 32] */
+ 	EMIT3(0x8B, add_2reg(0x40, IA32_EDX, IA32_EDX),
+-- 
+2.34.1

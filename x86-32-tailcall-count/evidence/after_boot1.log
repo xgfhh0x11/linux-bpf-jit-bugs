@@ -1,0 +1,91 @@
+c[?7l[2J[0mSeaBIOS (version 1.15.0-1)
+
+
+iPXE (https://ipxe.org) 00:03.0 CA00 PCI2.10 PnP PMM+1FF8B340+1FECB340 CA00
+Press Ctrl-B to configure iPXE (PCI 00:03.0)...                                                                               
+
+
+Booting from ROM...
+c[?7l[2J[    1.313692] mce: Unable to init MCE device (rc: -5)
+AT-START jfd=00000003 mfd=00000004
+ATOM code=000000c3 imm=00000000 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000db imm=00000000 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000c3 imm=00000001 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000db imm=00000001 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000c3 imm=00000040 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000db imm=00000040 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000c3 imm=00000041 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000db imm=00000041 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000c3 imm=00000050 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000db imm=00000050 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000c3 imm=00000051 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000db imm=00000051 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000c3 imm=000000a0 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000db imm=000000a0 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000c3 imm=000000a1 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000db imm=000000a1 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000c3 imm=000000e1 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000db imm=000000e1 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000c3 imm=000000f1 loaded=00000004 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000db imm=000000f1 loaded=00000004 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000c3 imm=00000100 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+  reject i=ffffffa1 j=ffffffa1
+ATOM code=000000db imm=00000100 loaded=00000000 rej=00000005 jited=00000000 bad=00000000
+[    2.209761] bpf_jit: unknown opcode d3
+[    2.217970] bpf_jit: unknown opcode d3
+[    2.223981] bpf_jit: unknown opcode d3
+[    2.229977] bpf_jit: unknown opcode d3
+[    2.237447] bpf_jit: unknown opcode d3
+ATOM code=000000d3 imm=00000100 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+[    2.244590] bpf_jit: unknown opcode cb
+[    2.252756] bpf_jit: unknown opcode cb
+[    2.260305] bpf_jit: unknown opcode cb
+[    2.266289] bpf_jit: unknown opcode cb
+[    2.273712] bpf_jit: unknown opcode cb
+ATOM code=000000cb imm=00000100 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+ATOM code=000000c3 imm=00000110 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+  reject i=ffffffa1 j=ffffffa1
+ATOM code=000000db imm=00000110 loaded=00000000 rej=00000005 jited=00000000 bad=00000000
+[    2.320213] bpf_jit: unknown opcode d3
+[    2.325925] bpf_jit: unknown opcode d3
+[    2.331150] bpf_jit: unknown opcode d3
+[    2.337138] bpf_jit: unknown opcode d3
+[    2.344102] bpf_jit: unknown opcode d3
+ATOM code=000000d3 imm=00000110 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+[    2.352109] bpf_jit: unknown opcode cb
+[    2.356336] bpf_jit: unknown opcode cb
+[    2.363467] bpf_jit: unknown opcode cb
+[    2.370960] bpf_jit: unknown opcode cb
+[    2.375632] bpf_jit: unknown opcode cb
+ATOM code=000000cb imm=00000110 loaded=00000005 rej=00000000 jited=00000000 bad=00000000
+ATOM-TOTAL loaded=00000080 rej=0000000a jited=00000000 runs=0000a200 BAD=00000000
+SELFLOOP arg=00000000 interp cnt=00000022 hit=00000000 fall=00000001 ret=00000055 | jit cnt=00000022 hit=00000000 fall=00000001 ret=00000055  same
+PINGPONG arg=00000000 interp cnt=00000022 hit=00000000 fall=00000001 ret=00000055 | jit cnt=00000022 hit=00000000 fall=00000001 ret=00000055  same
+ INDEX arg=00000000 interp cnt=00000001 hit=00000000 fall=00000001 ret=00000055 | jit cnt=00000001 hit=00000000 fall=00000001 ret=00000055  same
+ INDEX arg=00000001 interp cnt=00000001 hit=00000001 fall=00000000 ret=00000077 | jit cnt=00000001 hit=00000001 fall=00000000 ret=00000077  same
+ INDEX arg=00000003 interp cnt=00000001 hit=00000000 fall=00000001 ret=00000055 | jit cnt=00000001 hit=00000000 fall=00000001 ret=00000055  same
+ INDEX arg=00000004 interp cnt=00000001 hit=00000000 fall=00000001 ret=00000055 | jit cnt=00000001 hit=00000000 fall=00000001 ret=00000055  same
+ INDEX arg=00000005 interp cnt=00000001 hit=00000000 fall=00000001 ret=00000055 | jit cnt=00000001 hit=00000000 fall=00000001 ret=00000055  same
+ INDEX arg=7fffffff interp cnt=00000001 hit=00000000 fall=00000001 ret=00000055 | jit cnt=00000001 hit=00000000 fall=00000001 ret=00000055  same
+ INDEX arg=80000000 interp cnt=00000001 hit=00000000 fall=00000001 ret=00000055 | jit cnt=00000001 hit=00000000 fall=00000001 ret=00000055  same
+ INDEX arg=ffffffff interp cnt=00000001 hit=00000000 fall=00000001 ret=00000055 | jit cnt=00000001 hit=00000000 fall=00000001 ret=00000055  same
+hi=00000001 INDEX arg=00000001 interp cnt=00000001 hit=00000001 fall=00000000 ret=00000077 | jit cnt=00000001 hit=00000001 fall=00000000 ret=00000077  same
+hi=00000001 INDEX arg=00000004 interp cnt=00000001 hit=00000000 fall=00000001 ret=00000055 | jit cnt=00000001 hit=00000000 fall=00000001 ret=00000055  same
+hi=ffffffff INDEX arg=00000001 interp cnt=00000001 hit=00000001 fall=00000000 ret=00000077 | jit cnt=00000001 hit=00000001 fall=00000000 ret=00000077  same
+hi=ffffffff INDEX arg=ffffffff interp cnt=00000001 hit=00000000 fall=00000001 ret=00000055 | jit cnt=00000001 hit=00000000 fall=00000001 ret=00000055  same
+OOB-THEN-VALID arg=00000000 interp cnt=00000001 hit=00000001 fall=00000000 ret=00000077 | jit cnt=00000001 hit=00000001 fall=00000000 ret=00000077  same
+OOB-THEN-VALID arg=00000001 interp cnt=00000001 hit=00000001 fall=00000000 ret=00000077 | jit cnt=00000001 hit=00000001 fall=00000000 ret=00000077  same
+OOB-THEN-VALID arg=00000020 interp cnt=00000001 hit=00000001 fall=00000000 ret=00000077 | jit cnt=00000001 hit=00000001 fall=00000000 ret=00000077  same
+OOB-THEN-VALID arg=00000021 interp cnt=00000001 hit=00000001 fall=00000000 ret=00000077 | jit cnt=00000001 hit=00000001 fall=00000000 ret=00000077  same
+OOB-THEN-VALID arg=00000022 interp cnt=00000001 hit=00000001 fall=00000000 ret=00000077 | jit cnt=00000001 hit=00000001 fall=00000000 ret=00000077  same
+OOB-THEN-VALID arg=00000028 interp cnt=00000001 hit=00000001 fall=00000000 ret=00000077 | jit cnt=00000001 hit=00000001 fall=00000000 ret=00000077  same
+EMPTY-THEN-VALID arg=00000000 interp cnt=00000001 hit=00000001 fall=00000000 ret=00000077 | jit cnt=00000001 hit=00000001 fall=00000000 ret=00000077  same
+EMPTY-THEN-VALID arg=00000001 interp cnt=00000001 hit=00000001 fall=00000000 ret=00000077 | jit cnt=00000001 hit=00000001 fall=00000000 ret=00000077  same
+EMPTY-THEN-VALID arg=00000020 interp cnt=00000001 hit=00000001 fall=00000000 ret=00000077 | jit cnt=00000001 hit=00000001 fall=00000000 ret=00000077  same
+EMPTY-THEN-VALID arg=00000021 interp cnt=00000001 hit=00000001 fall=00000000 ret=00000077 | jit cnt=00000001 hit=00000001 fall=00000000 ret=00000077  same
+EMPTY-THEN-VALID arg=00000022 interp cnt=00000001 hit=00000001 fall=00000000 ret=00000077 | jit cnt=00000001 hit=00000001 fall=00000000 ret=00000077  same
+EMPTY-THEN-VALID arg=00000028 interp cnt=00000001 hit=00000001 fall=00000000 ret=00000077 | jit cnt=00000001 hit=00000001 fall=00000000 ret=00000077  same
+AT-TOTAL tc_loaded=00000066 harness_fails=00000000 tc_bad_cases=00000000
+AT-DONE
+[    2.831319] reboot: Power down
+rc=0
