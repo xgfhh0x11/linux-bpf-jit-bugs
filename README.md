@@ -40,8 +40,8 @@ The `Fixes` column is the commit that each patch blames, not a merge.
 |---|------|-----|-------|----------|
 | 21 | xfrm kfunc | [network namespace reference imbalance in `bpf_xdp_get_xfrm_state()`](xfrm-kfunc-netns/) | `8f0ec8c68175` | [PATCH bpf](https://lore.kernel.org/bpf/20261229233225.1738174-1-utkuerol71@gmail.com/) |
 
-This one was found by reading the source and has not been reproduced on a running
-kernel.
+This one was found by reading the source and then reproduced on a KASAN kernel
+(see [xfrm-kfunc-netns](xfrm-kfunc-netns/)).
 
 ## Kinds of bugs
 
