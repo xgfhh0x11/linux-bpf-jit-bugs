@@ -138,6 +138,10 @@ the results and is responsible for the content.
 Snapshots of this repository are archived on Zenodo. This DOI always leads to the
 latest one: https://doi.org/10.5281/zenodo.25726393
 
+The accompanying paper, "Fixed Once, Broken Elsewhere: A Conformance View of
+Sibling Bugs in the Linux BPF JIT Compilers" (preprint), is a separate record:
+https://doi.org/10.5281/zenodo.25816573
+
 ## License
 
 SPDX-License-Identifier: GPL-2.0-only. The kernel sources under `*/` fixes and
