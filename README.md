@@ -38,7 +38,7 @@ The `Fixes` column is the commit that each patch blames, not a merge.
 ## Other BPF fixes
 
 Two defects that the same interpreter-vs-JIT tests surfaced, neither of them a JIT
-miscompilation (sections VI-D and VI-B of the paper):
+miscompilation (sections VII-D and VII-B of the paper):
 
 | Area | Bug | Fixes | Upstream |
 |------|-----|-------|----------|
@@ -86,6 +86,17 @@ prints a table over all of them. These corroborate the runtime QEMU/KASAN
 evidence --- for the tail-call and refcount defects the runtime evidence remains
 authoritative.
 
+## Machine-checked core
+
+[`lean`](lean/) is the Lean 4 development behind Section V of the paper. Over
+fixed-width `BitVec` it proves the masking identity and the fix's correctness
+for LSH/RSH/ARSH at 32 and 64 bits, and the divergence of the unmasked lowerings
+--- the A32 register shift, the Power `slw`/`srw`/`sld`, and the synthesised
+64-bit shift of the 32-bit hosts (x86-32/riscv32, with the witness
+`1 -> 0x100000000`). 21 theorems, no `axiom` and no `sorry`;
+`lean BpfShift.lean` type-checks in under a second on the pinned v4.15.0
+toolchain.
+
 ## Back ends with no finding
 
 The same tests found nothing on m68k, riscv64 and s390x. The logs, and the two
@@ -121,9 +132,11 @@ of chains are there.
 Each directory has a README, the patch as posted, `SHA256SUMS.txt` and, except for
 `ppc32-mov-fold`, logs from before and after the fix. The `ppc32-shift-mask` logs
 from before the fix are bundled with `ppc64-shift-mask` (the same v3 series);
-those from after the fix are in its own directory. `ppc32-mov-fold` is
-source-only, its demonstrator withheld until the fix merges. Shared test programs are in [`harness`](harness/); a prototype in-tree-style
-conformance test, runnable with host gcc, is in [`kselftest`](kselftest/). All
+those from after the fix are in its own directory. `ppc32-mov-fold`
+has one paired log (JIT off, then on) from an unpatched KASAN kernel; the program
+that triggers it is withheld until a fix is merged. Shared test programs are in [`harness`](harness/); a prototype in-tree-style
+conformance test, runnable with host gcc, is in [`kselftest`](kselftest/); the
+Lean 4 development is in [`lean`](lean/). All
 results are from QEMU unless a README says otherwise. The name of the build machine
 was replaced in the logs added on 2026-12-30 and later.
 

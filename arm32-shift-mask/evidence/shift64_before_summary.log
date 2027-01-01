@@ -1,4 +1,6 @@
-# unpatched arm32, per-boot summary (full DIFF dump omitted; 954 ALU64 shift diffs/boot)
+# unpatched arm32, per-boot summary (per-opcode counts; 954 ALU64 shift diffs/boot).
+# Value-level witness for the count-64 divergence (JIT clears both words,
+# interpreter leaves the value): see shift64_before_diffs.log in this directory.
 BATT64-START N=0x00002f76
 LOADRUN_ERR interp=0x00000000 jit=0x00000000
 JITED interp=0x00000000 jit=0x00002f76

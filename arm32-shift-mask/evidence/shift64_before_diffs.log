@@ -1,0 +1,23 @@
+# arm32 unpatched: 64-bit LSH by register at count 64 (B=0x40), value-level witness
+#
+# The synthesised 64-bit left shift takes the "count >= 32" branch; the A32
+# shift instruction consumes the count as a byte, so a shift by (64-32)=32
+# clears the word. The interpreter masks 64 & 63 = 0 and leaves the value.
+# Result: the JIT returns 0 in BOTH words where the interpreter returns v.
+# (Contrast x86-32/riscv32, whose 32-bit shift masks the count to five bits
+# and instead move the low word into the high half -> lo(v)*2^32.)
+#
+# Excerpt from the full per-diff capture, boot1; the committed
+# shift64_before_summary.log reduces the same run to per-opcode counts
+# (954 ALU64 shift diffs/boot). c=0x6f is ALU64 BPF_LSH|BPF_X.
+# before base=204d9a62039b file_blob=16ae9c435c619668de28d9fbe99ff567a435b4c2 zImage_sha256=7498d678663d227e5caf6e30274bf88109fcd5a75aec95a66396af054b675a84
+#
+# fields: A=<hi><lo> operand value, B=<hi><lo> shift count, then low/high word, interp vs jit
+DIFF c=0x0000006f dst=0x00000000 src=0x00000001 A=0x000000000x00000001 B=0x000000000x00000040 lo interp=0x00000001 jit=0x00000000
+DIFF c=0x0000006f dst=0x00000000 src=0x00000001 A=0x800000000x00000000 B=0x000000000x00000040 hi interp=0x80000000 jit=0x00000000
+DIFF c=0x0000006f dst=0x00000000 src=0x00000001 A=0x012345670x89abcdef B=0x000000000x00000040 lo interp=0x89abcdef jit=0x00000000
+DIFF c=0x0000006f dst=0x00000000 src=0x00000001 A=0x012345670x89abcdef B=0x000000000x00000040 hi interp=0x01234567 jit=0x00000000
+DIFF c=0x0000006f dst=0x00000000 src=0x00000001 A=0xffffffff0xffffffff B=0x000000000x00000040 lo interp=0xffffffff jit=0x00000000
+DIFF c=0x0000006f dst=0x00000000 src=0x00000001 A=0xffffffff0xffffffff B=0x000000000x00000040 hi interp=0xffffffff jit=0x00000000
+DIFF c=0x0000006f dst=0x00000000 src=0x00000001 A=0x7fffffff0x80000000 B=0x000000000x00000040 lo interp=0x80000000 jit=0x00000000
+DIFF c=0x0000006f dst=0x00000000 src=0x00000001 A=0x7fffffff0x80000000 B=0x000000000x00000040 hi interp=0x7fffffff jit=0x00000000

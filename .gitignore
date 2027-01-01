@@ -2,3 +2,4 @@
 ppc_bpf_shift
 ppc_bpf_oob
 x86_oob
+__pycache__/
